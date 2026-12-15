@@ -3,7 +3,7 @@ import unicodedata
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, model_validator
 
 from app.services.categories import Category
 
@@ -33,6 +33,10 @@ def clean_text(text: str) -> str:
     )
 
 
+def limit_radius(meters: int) -> int:
+    return min(max(meters, MIN_RADIUS_M), MAX_RADIUS_M)
+
+
 def _drop_unknown_attributes(value: Any) -> Any:  # noqa: ANN401
     if not isinstance(value, list | tuple):
         return value
@@ -51,7 +55,9 @@ class SearchFilters(BaseModel):
     intent: Literal["search", "unsupported"]
     categories: tuple[Category, ...]
     attributes: Annotated[tuple[Attribute, ...], BeforeValidator(_drop_unknown_attributes)]
-    radius_m: Annotated[int, Field(ge=MIN_RADIUS_M, le=MAX_RADIUS_M)] | None
+    # Limited here and not in the schema: strict JSON modes enforce a maximum digit by digit,
+    # so the model would turn 15000 into 1500 without anyone noticing.
+    radius_m: Annotated[int, AfterValidator(limit_radius)] | None
     open_now: bool
     name_query: Annotated[str, AfterValidator(clean_text)] | None
 

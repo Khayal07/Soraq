@@ -14,7 +14,7 @@ from app.services.categories import (
     Category,
     normalize,
 )
-from app.services.filters import MAX_RADIUS_M, MIN_RADIUS_M, SearchFilters
+from app.services.filters import SearchFilters, limit_radius
 
 WALKING_M_PER_MINUTE = 80
 
@@ -83,4 +83,4 @@ def _find_radius(text: str) -> int | None:
         meters = int(match[1]) * WALKING_M_PER_MINUTE
     else:
         return None
-    return min(max(round(meters), MIN_RADIUS_M), MAX_RADIUS_M)
+    return limit_radius(round(meters))

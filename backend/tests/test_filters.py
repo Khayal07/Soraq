@@ -39,8 +39,6 @@ def test_valid_filters_are_kept_as_they_are() -> None:
         {"categories": ["cafe", "spa"]},
         {"categories": "cafe"},
         {"attributes": "quiet"},
-        {"radius_m": 99},
-        {"radius_m": 10_001},
         {"radius_m": "500"},
         {"radius_m": 500.5},
         {"open_now": "yes"},
@@ -61,9 +59,20 @@ def test_every_field_is_required(field: str) -> None:
         SearchFilters.model_validate_json(json.dumps(incomplete))
 
 
-@pytest.mark.parametrize("radius_m", [100, 10_000, None])
-def test_radius_limits_are_allowed(radius_m: int | None) -> None:
-    assert parse(radius_m=radius_m).radius_m == radius_m
+@pytest.mark.parametrize(
+    ("radius_m", "expected"),
+    [(100, 100), (10_000, 10_000), (None, None), (15_000, 10_000), (50, 100), (-5, 100)],
+)
+def test_radius_is_kept_within_its_limits(radius_m: int | None, expected: int | None) -> None:
+    assert parse(radius_m=radius_m).radius_m == expected
+
+
+def test_schema_for_the_llm_has_no_radius_limits() -> None:
+    """With a maximum of 10000, strict JSON modes cut "15000" down to "1500"."""
+    radius_schema = json.dumps(SearchFilters.model_json_schema()["properties"]["radius_m"])
+
+    assert "maximum" not in radius_schema
+    assert "minimum" not in radius_schema
 
 
 def test_unknown_attributes_are_dropped_and_logged(caplog: pytest.LogCaptureFixture) -> None:

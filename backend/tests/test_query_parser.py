@@ -47,7 +47,7 @@ def test_answer_in_a_code_fence_is_accepted() -> None:
         answer(""),
         answer("{"),
         answer(categories=["spa"]),
-        answer(radius_m=50_000),
+        answer(radius_m="far"),
         answer('{"intent": "search"}'),
     ],
 )
