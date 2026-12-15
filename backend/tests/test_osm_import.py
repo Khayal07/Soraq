@@ -196,7 +196,7 @@ def test_report_lists_lounges_for_review() -> None:
         node(16, name="Firuze"),
     )
 
-    review = report.split('## "Lounge" places to review')[1]
+    review = report.split('### "Lounge" in the name')[1].split("###")[0]
     url = "https://www.openstreetmap.org/node"
     assert "2 places" in review
     assert f"| Jardin Lounge | cafe | [node/11]({url}/11) |" in review
@@ -209,6 +209,24 @@ def test_lounge_list_shows_the_name_that_matched() -> None:
     report = report_for(node(21, name="KƏKOTU", name__en="Kekotu Cafe Lounge"))
 
     assert "| KƏKOTU (Kekotu Cafe Lounge) | cafe |" in report
+
+
+def test_report_lists_places_matched_by_the_tea_word_for_review() -> None:
+    report = report_for(
+        node(31, name="Troya Çay"),
+        node(32, name="Lider", name__ru="Чай Лидер"),
+        node(33, name="Xan Çay Evi"),
+        node(34, name="Sakit", cuisine="tea"),
+        node(35, name="Firuze"),
+    )
+
+    review = report.split('### "Çay" as a separate word in the name')[1]
+    url = "https://www.openstreetmap.org/node"
+    assert "2 places" in review
+    assert f"| Troya Çay | chayxana | [node/31]({url}/31) |" in review
+    assert f"| Lider (Чай Лидер) | chayxana | [node/32]({url}/32) |" in review
+    for osm_id in (33, 34, 35):
+        assert f"node/{osm_id}" not in review
 
 
 # --- command line ---

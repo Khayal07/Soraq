@@ -2,7 +2,13 @@ import unicodedata
 
 import pytest
 
-from app.services.categories import Category, classify, map_category, normalize
+from app.services.categories import (
+    Category,
+    classify,
+    is_chayxana_by_tea_word_only,
+    map_category,
+    normalize,
+)
 
 
 @pytest.mark.parametrize(
@@ -51,6 +57,21 @@ def test_chayxana_by_name(name: str) -> None:
 
 @pytest.mark.parametrize(
     "name",
+    ["Troya Çay", "Lig TV Çay", "Shirin çay", "ÇAY 24", "Region 56 Cay", "Чай", "Çay-Kafe"],
+)
+def test_tea_as_a_separate_word_means_chayxana_for_cafes_only(name: str) -> None:
+    assert map_category({"amenity": "cafe", "name": name}) == "chayxana"
+    assert map_category({"amenity": "restaurant", "name": name}) == "restaurant"
+    assert map_category({"amenity": "bar", "name": name}) == "bar"
+
+
+@pytest.mark.parametrize("name", ["Çayka", "Çaykovski", "ÇAYKING", "Lavaçay", "Чайка", "Macay"])
+def test_tea_inside_another_word_does_not_count(name: str) -> None:
+    assert map_category({"amenity": "cafe", "name": name}) == "cafe"
+
+
+@pytest.mark.parametrize(
+    "name",
     [
         "Qəlyan",
         "QƏLYAN",
@@ -77,7 +98,7 @@ def test_coffee_shop_by_name(name: str) -> None:
     ("tags", "expected"),
     [
         ({"amenity": "cafe", "cuisine": "tea"}, "chayxana"),
-        ({"amenity": "cafe", "cuisine": "cake; Tea"}, "chayxana"),
+        ({"amenity": "cafe", "cuisine": " Tea ;"}, "chayxana"),
         ({"amenity": "hookah_lounge"}, "hookah_lounge"),
         ({"amenity": "cafe", "cuisine": "cake;coffee_shop"}, "coffee_shop"),
         ({"amenity": "cafe"}, "cafe"),
@@ -105,6 +126,8 @@ def test_every_name_field_is_checked(key: str) -> None:
         ({"amenity": "cafe", "name": "Nargilə Çay Evi"}, "chayxana"),
         ({"amenity": "cafe", "name": "Hookah & Coffee"}, "hookah_lounge"),
         ({"amenity": "cafe", "cuisine": "coffee_shop", "name": "Çay Evi"}, "chayxana"),
+        ({"amenity": "cafe", "cuisine": "coffee_shop;tea", "name": "Xan Çayxana"}, "chayxana"),
+        ({"amenity": "cafe", "cuisine": "coffee_shop;tea", "name": "Troya Çay"}, "chayxana"),
     ],
 )
 def test_rules_run_in_order(tags: dict[str, str], expected: str) -> None:
@@ -123,6 +146,9 @@ def test_lounge_in_the_name_does_not_mean_hookah(amenity: str) -> None:
         ({"amenity": "fast_food", "name": "Qəlyanaltı"}, "fast_food"),
         # a branch named after its location
         ({"amenity": "fast_food", "name": "McDonald's \\ Nargilə Dairəsi"}, "fast_food"),
+        # many cafes list tea among other things; it only counts on its own
+        ({"amenity": "cafe", "cuisine": "coffee_shop;tea"}, "coffee_shop"),
+        ({"amenity": "cafe", "cuisine": "pizza;tea;kebab"}, "cafe"),
         # "steak" contains the letters "tea"
         ({"amenity": "cafe", "cuisine": "steak_house"}, "cafe"),
         ({"amenity": "cafe", "cuisine": "bubble_tea"}, "cafe"),
@@ -154,6 +180,22 @@ def test_classify_tells_where_the_category_came_from(
     tags: dict[str, str], expected: tuple[Category, str]
 ) -> None:
     assert classify(tags) == expected
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        ({"amenity": "cafe", "name": "Troya Çay"}, True),
+        ({"amenity": "cafe", "name": "Troya", "name:ru": "Троя Чай"}, True),
+        # something stronger than the single word already decides
+        ({"amenity": "cafe", "name": "Troya Çay", "cuisine": "tea"}, False),
+        ({"amenity": "cafe", "name": "Troya Çay Evi"}, False),
+        ({"amenity": "restaurant", "name": "Troya Çay"}, False),
+        ({"amenity": "cafe", "name": "Troya"}, False),
+    ],
+)
+def test_is_chayxana_by_tea_word_only(tags: dict[str, str], expected: bool) -> None:
+    assert is_chayxana_by_tea_word_only(tags) is expected
 
 
 @pytest.mark.parametrize("tags", [{}, {"amenity": "bank"}, {"shop": "bakery"}])

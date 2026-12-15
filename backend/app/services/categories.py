@@ -26,6 +26,8 @@ _TO_PLAIN_LATIN = str.maketrans("çəğıöşü", "cegiosu")
 _CHAYXANA_NAME = re.compile(
     r"cayxana|chayxana|cay evi|cay bagi|tea house|chaihona|чайхана|чайхона|чайная"
 )
+# "çay" also appears inside unrelated words, so it must stand alone, and it only counts for cafes.
+TEA_WORD = re.compile(r"\b(?:cay|чай)\b")
 _HOOKAH_NAME = re.compile(
     r"qelyan(?! ?alti)"  # "qəlyanaltı" is breakfast or a snack
     r"|nargile(?! dairesi)"  # "Nargilə dairəsi" is a location that branches are named after
@@ -51,31 +53,32 @@ def normalize(text: str) -> str:
     return " ".join(text.translate(_TO_PLAIN_LATIN).split())
 
 
+def _named(tags: Mapping[str, str], pattern: re.Pattern[str]) -> bool:
+    return any(pattern.search(normalize(tags[key])) for key in NAME_KEYS if key in tags)
+
+
 def classify(tags: Mapping[str, str]) -> tuple[Category, CategorySource]:
     """Return the category and whether the tags alone were enough or the name was needed.
 
     The order of the checks matters: the first match wins.
     """
     amenity = tags.get("amenity")
-    cuisines = {value.strip().lower() for value in tags.get("cuisine", "").split(";")}
-    names = [normalize(tags[key]) for key in NAME_KEYS if key in tags]
+    cuisines = {value.strip().lower() for value in tags.get("cuisine", "").split(";")} - {""}
 
-    def named(pattern: re.Pattern[str]) -> bool:
-        return any(pattern.search(name) for name in names)
-
-    if amenity == "cafe" and "tea" in cuisines:
+    # Many cafes list tea among other things, so it only counts when it is the only cuisine.
+    if amenity == "cafe" and cuisines == {"tea"}:
         return Category.CHAYXANA, "tags"
-    if named(_CHAYXANA_NAME):
+    if _named(tags, _CHAYXANA_NAME) or (amenity == "cafe" and _named(tags, TEA_WORD)):
         return Category.CHAYXANA, "name"
 
     if amenity == "hookah_lounge":
         return Category.HOOKAH_LOUNGE, "tags"
-    if named(_HOOKAH_NAME):
+    if _named(tags, _HOOKAH_NAME):
         return Category.HOOKAH_LOUNGE, "name"
 
     if amenity == "cafe" and "coffee_shop" in cuisines:
         return Category.COFFEE_SHOP, "tags"
-    if named(_COFFEE_NAME):
+    if _named(tags, _COFFEE_NAME):
         return Category.COFFEE_SHOP, "name"
 
     if amenity in _BY_AMENITY:
@@ -88,3 +91,8 @@ def classify(tags: Mapping[str, str]) -> tuple[Category, CategorySource]:
 
 def map_category(tags: Mapping[str, str]) -> str:
     return classify(tags)[0].value
+
+
+def is_chayxana_by_tea_word_only(tags: Mapping[str, str]) -> bool:
+    """True if nothing but a separate word "çay" in the name makes this place a chayxana."""
+    return classify(tags) == (Category.CHAYXANA, "name") and not _named(tags, _CHAYXANA_NAME)

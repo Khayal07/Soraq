@@ -1,3 +1,4 @@
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import batched
@@ -8,10 +9,19 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models import Place
-from app.services.categories import NAME_KEYS, Category, CategorySource, classify, normalize
+from app.services.categories import (
+    NAME_KEYS,
+    TEA_WORD,
+    Category,
+    CategorySource,
+    classify,
+    is_chayxana_by_tea_word_only,
+    normalize,
+)
 from app.services.overpass import Area
 
 _BATCH_SIZE = 500
+_LOUNGE = re.compile("lounge")
 
 
 @dataclass(frozen=True)
@@ -171,39 +181,52 @@ def build_report(
         lines.append(
             f"| {category} | {count} | {named} | {hours} | {from_tags} | {count - from_tags} |"
         )
-    return "\n".join([*lines, "", *_lounge_review(rows)]) + "\n"
+    return "\n".join([*lines, "", *_review_section(rows)]) + "\n"
 
 
-def _lounge_review(rows: Sequence[PlaceRow]) -> list[str]:
-    """List places with "lounge" in the name that nothing else marks as a hookah lounge."""
+def _review_section(rows: Sequence[PlaceRow]) -> list[str]:
+    """List the places whose category rests on a weak hint in the name, to be checked by hand."""
     lounges = [
         row
         for row in rows
         if row.category not in (Category.HOOKAH_LOUNGE, Category.CHAYXANA)
-        and _lounge_name(row) is not None
+        and _matching_name(row, _LOUNGE) is not None
     ]
-    lines = [
-        '## "Lounge" places to review',
+    tea_words = [row for row in rows if is_chayxana_by_tea_word_only(row.raw_tags)]
+    return [
+        "## Places to review",
         "",
-        f'{len(lounges)} places have "lounge" in their name and nothing else that points to',
-        "hookah. They keep the category given by the other rules. Check by hand which serve it.",
+        '### "Lounge" in the name',
         "",
-        "| Name | Category now | OSM id |",
-        "|---|---|---|",
+        f"{len(lounges)} places. Nothing else points to hookah, so the other rules apply.",
+        "Check which ones serve hookah.",
+        "",
+        *_review_table(lounges, _LOUNGE),
+        "",
+        '### "Çay" as a separate word in the name',
+        "",
+        f"{len(tea_words)} places. These cafes count as chayxana only because of this word.",
+        "Check which ones are not.",
+        "",
+        *_review_table(tea_words, TEA_WORD),
     ]
-    for row in sorted(lounges, key=lambda row: (row.category, normalize(row.name or ""))):
+
+
+def _review_table(rows: Sequence[PlaceRow], pattern: re.Pattern[str]) -> list[str]:
+    lines = ["| Name | Category now | OSM id |", "|---|---|---|"]
+    for row in sorted(rows, key=lambda row: (row.category, normalize(row.name or ""))):
         osm_id = f"{row.osm_type}/{row.osm_id}"
         link = f"[{osm_id}](https://www.openstreetmap.org/{osm_id})"
-        name, matched = row.name or "-", _lounge_name(row)
+        name, matched = row.name or "-", _matching_name(row, pattern)
         label = name if name == matched else f"{name} ({matched})"
         lines.append(f"| {_escape(label)} | {row.category} | {link} |")
     return lines
 
 
-def _lounge_name(row: PlaceRow) -> str | None:
-    """The name that contains "lounge"; it may be a translation rather than the main name."""
+def _matching_name(row: PlaceRow, pattern: re.Pattern[str]) -> str | None:
+    """The name that matches; it may be a translation rather than the main name."""
     names = [row.name, *(row.raw_tags.get(key) for key in NAME_KEYS)]
-    return next((name for name in names if name and "lounge" in normalize(name)), None)
+    return next((name for name in names if name and pattern.search(normalize(name))), None)
 
 
 def _percent(part: int, whole: int) -> str:
