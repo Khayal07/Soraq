@@ -1,8 +1,14 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.services.categories import Category
+from app.services.filters import SearchFilters, clean_text
+from app.services.query_parser import ParserName
+
+Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
+Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
+Limit = Annotated[int, Field(ge=1, le=100)]
 
 
 class CategoryCount(BaseModel):
@@ -34,3 +40,26 @@ class NearbyPlace(PlaceSummary):
 class PlaceDetail(PlaceSummary):
     osm_type: str
     osm_id: int
+
+
+class SearchRequest(BaseModel):
+    query: Annotated[str, AfterValidator(clean_text), Field(min_length=1, max_length=300)]
+    lat: Latitude
+    lng: Longitude
+    limit: Limit = 20
+
+
+class AppliedFilters(BaseModel):
+    categories: tuple[Category, ...]
+    radius_m: int
+    name_query: str | None
+
+
+class SearchResponse(BaseModel):
+    query: str
+    filters: SearchFilters
+    parser: ParserName
+    applied: AppliedFilters | None  # null if the request is unsupported and no search was made
+    not_applied: list[Literal["open_now", "attributes"]]
+    message: str | None
+    results: list[NearbyPlace]

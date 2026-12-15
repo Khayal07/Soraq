@@ -20,7 +20,9 @@ CategorySource = Literal["tags", "name"]
 
 NAME_KEYS = ("name", "name:az", "name:ru", "name:en")
 
-_TO_PLAIN_LATIN = str.maketrans("çəğıöşü", "cegiosu")
+# The same folding exists in SQL, see normalized() in places.py.
+AZERBAIJANI_LETTERS, PLAIN_LETTERS = "çəğıöşü", "cegiosu"
+_TO_PLAIN_LATIN = str.maketrans(AZERBAIJANI_LETTERS, PLAIN_LETTERS)
 
 # Patterns run against normalize()d names, so they are lowercase and use plain Latin letters.
 CHAYXANA_NAME = re.compile(

@@ -1,19 +1,17 @@
 from collections.abc import Sequence
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BeforeValidator
 from sqlalchemy import Row
-from sqlalchemy.orm import Session
 
-from app.db import get_session
-from app.schemas import CategoryCount, NearbyPlace, PlaceDetail
+from app.db import SessionDep
+from app.schemas import CategoryCount, Latitude, Limit, Longitude, NearbyPlace, PlaceDetail
 from app.services import places
 from app.services.categories import Category
 
 router = APIRouter(prefix="/api")
 
-SessionDep = Annotated[Session, Depends(get_session)]
 # "category=" with no value means the same as leaving it out
 OptionalCategory = Annotated[Category | None, BeforeValidator(lambda value: value or None)]
 
@@ -27,13 +25,14 @@ def list_categories(session: SessionDep) -> list[CategoryCount]:
 @router.get("/places/nearby", response_model=list[NearbyPlace])
 def list_nearby_places(
     session: SessionDep,
-    lat: Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)],
-    lng: Annotated[float, Query(ge=-180, le=180, allow_inf_nan=False)],
+    lat: Annotated[Latitude, Query()],
+    lng: Annotated[Longitude, Query()],
     radius_m: Annotated[int, Query(ge=1, le=10_000)] = 1000,
     category: Annotated[OptionalCategory, Query()] = None,
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    limit: Annotated[Limit, Query()] = 20,
 ) -> Sequence[Row[Any]]:
-    return places.find_nearby(session, lat, lng, radius_m, category, limit)
+    categories = [category] if category else []
+    return places.find_nearby(session, lat, lng, radius_m, limit, categories)
 
 
 @router.get("/places/{place_id}", response_model=PlaceDetail)
