@@ -180,7 +180,7 @@ def _lounge_review(rows: Sequence[PlaceRow]) -> list[str]:
         row
         for row in rows
         if row.category not in (Category.HOOKAH_LOUNGE, Category.CHAYXANA)
-        and any("lounge" in normalize(row.raw_tags.get(key, "")) for key in NAME_KEYS)
+        and _lounge_name(row) is not None
     ]
     lines = [
         '## "Lounge" places to review',
@@ -194,8 +194,16 @@ def _lounge_review(rows: Sequence[PlaceRow]) -> list[str]:
     for row in sorted(lounges, key=lambda row: (row.category, normalize(row.name or ""))):
         osm_id = f"{row.osm_type}/{row.osm_id}"
         link = f"[{osm_id}](https://www.openstreetmap.org/{osm_id})"
-        lines.append(f"| {_escape(row.name or '-')} | {row.category} | {link} |")
+        name, matched = row.name or "-", _lounge_name(row)
+        label = name if name == matched else f"{name} ({matched})"
+        lines.append(f"| {_escape(label)} | {row.category} | {link} |")
     return lines
+
+
+def _lounge_name(row: PlaceRow) -> str | None:
+    """The name that contains "lounge"; it may be a translation rather than the main name."""
+    names = [row.name, *(row.raw_tags.get(key) for key in NAME_KEYS)]
+    return next((name for name in names if name and "lounge" in normalize(name)), None)
 
 
 def _percent(part: int, whole: int) -> str:

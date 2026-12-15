@@ -205,6 +205,12 @@ def test_report_lists_lounges_for_review() -> None:
         assert f"node/{osm_id}" not in review
 
 
+def test_lounge_list_shows_the_name_that_matched() -> None:
+    report = report_for(node(21, name="KƏKOTU", name__en="Kekotu Cafe Lounge"))
+
+    assert "| KƏKOTU (Kekotu Cafe Lounge) | cafe |" in report
+
+
 # --- command line ---
 
 

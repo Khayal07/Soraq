@@ -57,7 +57,7 @@ def test_raions_query_asks_for_nodes_and_ways_in_every_raion() -> None:
     assert "out center" in query
 
 
-def test_bbox_query_uses_the_box_from_the_task() -> None:
+def test_bbox_query_uses_the_fallback_box() -> None:
     assert "(40.25,49.7,40.6,50.4)" in build_query("bbox")
 
 

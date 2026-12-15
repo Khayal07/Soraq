@@ -73,13 +73,13 @@ hookah. They keep the category given by the other rules. Check by hand which ser
 | Darçın Lounge | cafe | [node/8529249447](https://www.openstreetmap.org/node/8529249447) |
 | İnnab Cafe Lounge | cafe | [node/4396623057](https://www.openstreetmap.org/node/4396623057) |
 | Jardin Lounge | cafe | [node/10707522778](https://www.openstreetmap.org/node/10707522778) |
-| KƏKOTU | cafe | [node/13797647001](https://www.openstreetmap.org/node/13797647001) |
+| KƏKOTU (Kekotu Cafe Lounge) | cafe | [node/13797647001](https://www.openstreetmap.org/node/13797647001) |
 | La Villa Lounge | cafe | [node/5771609855](https://www.openstreetmap.org/node/5771609855) |
 | Lounge area | cafe | [way/1063938355](https://www.openstreetmap.org/way/1063938355) |
 | Minera Lounge | cafe | [node/6207504785](https://www.openstreetmap.org/node/6207504785) |
 | Nicat Aliyev Lounge | cafe | [node/7930974196](https://www.openstreetmap.org/node/7930974196) |
 | Papaq Lounge | cafe | [node/11879112856](https://www.openstreetmap.org/node/11879112856) |
-| Qozkimi | cafe | [node/6409324132](https://www.openstreetmap.org/node/6409324132) |
+| Qozkimi (Qozkimi Lounge) | cafe | [node/6409324132](https://www.openstreetmap.org/node/6409324132) |
 | Terrace lounge | cafe | [node/4589642393](https://www.openstreetmap.org/node/4589642393) |
 | TERRACE lounge | cafe | [node/5995925787](https://www.openstreetmap.org/node/5995925787) |
 | "SHANTI" karaoke, lounge, cinema | restaurant | [node/4881269522](https://www.openstreetmap.org/node/4881269522) |
