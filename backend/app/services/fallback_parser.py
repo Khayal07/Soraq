@@ -36,9 +36,11 @@ _OTHER_CATEGORIES = {
 }
 
 _DISTANCE = re.compile(
-    r"(?<![\d.,])(\d{1,6}(?:[.,]\d{1,3})?)\s*"
+    r"(?<![\d.,])(\d{1,3}(?: \d{3})+|\d{1,6}(?:[.,]\d{1,3})?)\s*"
     r"(?:(km|км|kilometr\w*|kilometers?|километр\w*)|m|м|metr\w*|meters?|метр\w*)\b"
 )
+# "1 000 m" and "1,500 m". In kilometers a comma or a dot is always a decimal sign.
+_THOUSANDS_SEPARATOR = re.compile(r"[ .,](?=\d{3}\b)")
 _MINUTES = re.compile(r"(?<!\d)(\d{1,3})[\s-]*(?:deqiqe|deq\b|минут|мин\b|minute|min\b)")
 
 # "aciq hava" is the open air, and "открытая" / "открытой" describe terraces,
@@ -78,7 +80,10 @@ def _find_categories(text: str) -> tuple[Category, ...]:
 
 def _find_radius(text: str) -> int | None:
     if match := _DISTANCE.search(text):
-        meters = float(match[1].replace(",", ".")) * (1000 if match[2] else 1)
+        if match[2]:
+            meters = float(match[1].replace(" ", "").replace(",", ".")) * 1000
+        else:
+            meters = float(_THOUSANDS_SEPARATOR.sub("", match[1]).replace(",", "."))
     elif match := _MINUTES.search(text):
         meters = int(match[1]) * WALKING_M_PER_MINUTE
     else:
