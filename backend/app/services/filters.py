@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, model_validator
 
 from app.services.categories import Category
+from app.services.log_safety import is_identifier
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +43,9 @@ def _drop_unknown_attributes(value: Any) -> Any:  # noqa: ANN401
         return value
     known = tuple(Attribute(item) for item in value if item in list(Attribute))
     if len(known) < len(value):
-        unknown = [str(item)[:40] for item in value if item not in known]
+        unknown = [
+            item if is_identifier(item) else "(not shown)" for item in value if item not in known
+        ]
         logger.warning("Dropped unknown attributes: %s", unknown)
     return known
 

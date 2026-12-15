@@ -56,7 +56,10 @@ async def parse_with_llm(client: LlmClient, query: str, *, deadline: float) -> L
         except ValidationError:
             continue
         return LlmParse(filters, input_tokens, output_tokens, latency_ms)
-    raise LlmError(f"no valid answer in {_MAX_ANSWERS} tries")
+    raise LlmError(
+        f"no valid answer in {_MAX_ANSWERS} tries "
+        f"input_tokens={input_tokens} output_tokens={output_tokens}"
+    )
 
 
 def _extract_json(text: str) -> str:

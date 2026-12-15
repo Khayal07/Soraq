@@ -38,10 +38,14 @@ class FakeLlm:
         self.requests: list[httpx2.Request] = []
         self.waits: list[float] = []
         self.http = httpx2.AsyncClient(transport=httpx2.MockTransport(self._handle))
-        options = {"model": "test-model", "reasoning_effort": "none", "temperature": 0.0}
+        options = {
+            "base_url": "https://llm.test/v1/",
+            "api_key": KEY,
+            "model": "test-model",
+            "reasoning_effort": "none",
+            "temperature": 0.0,
+        }
         self.client = LlmClient(
-            base_url="https://llm.test/v1/",
-            api_key=KEY,
             http=self.http,
             sleep=self._sleep,
             **(options | client_options),

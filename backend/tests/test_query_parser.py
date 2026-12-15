@@ -162,6 +162,21 @@ def test_each_call_is_logged_without_the_query_or_the_key(
         assert secret not in caplog.text
 
 
+def test_text_from_the_answer_is_not_logged(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.DEBUG, logger="app"):
+        parse(QueryParser(FakeLlm(answer(attributes=["quiet", QUERY])).client))
+
+    assert "unknown attributes" in caplog.text
+    assert QUERY not in caplog.text
+
+
+def test_tokens_of_invalid_answers_are_logged(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.DEBUG, logger="app"):
+        parse(QueryParser(FakeLlm(answer("bad"), answer("bad")).client))
+
+    assert "input_tokens=800 output_tokens=80" in caplog.text
+
+
 def test_tokens_of_a_failed_attempt_are_counted() -> None:
     async def run() -> Any:  # noqa: ANN401
         deadline = asyncio.get_running_loop().time() + 5

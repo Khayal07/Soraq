@@ -117,6 +117,45 @@ def test_temporary_failures_are_retried_after_a_wait(failure: Reply) -> None:
     assert fake.waits == [0.5]
 
 
+def nested(levels: int) -> str:
+    return '{"a":' * levels + "1" + "}" * levels
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        httpx2.Response(200, json={"choices": ["x"]}),
+        httpx2.Response(200, json={"choices": [None]}),
+        httpx2.Response(200, json={"choices": 5}),
+        httpx2.Response(200, json={"choices": {"a": 1}}),
+        httpx2.Response(200, json={"choices": []}),
+        httpx2.Response(200, json={"choices": [{"message": None}]}),
+        httpx2.Response(200, json={"choices": [{"message": "hello"}]}),
+        httpx2.Response(200, text=nested(100_000)),
+    ],
+)
+def test_malformed_answers_are_retried(reply: httpx2.Response) -> None:
+    assert complete(FakeLlm(reply, answer("hello"))).text == "hello"
+
+
+@pytest.mark.parametrize("usage", ["many", ["x"], 5, {"prompt_tokens": "400"}])
+def test_malformed_token_counts_do_not_waste_the_answer(usage: Any) -> None:  # noqa: ANN401
+    choices = [{"message": {"content": "hello"}}]
+    completion = complete(FakeLlm(httpx2.Response(200, json={"choices": choices, "usage": usage})))
+
+    assert (completion.text, completion.input_tokens) == ("hello", None)
+
+
+@pytest.mark.parametrize("options", [{"api_key": "sk-ключ"}, {"base_url": "http://[::1/v1"}])
+def test_unusable_settings_are_a_permanent_error(options: dict[str, str]) -> None:
+    fake = FakeLlm(answer(), **options)
+
+    with pytest.raises(LlmError, match="settings") as caught:
+        complete(fake)
+    assert caught.value.permanent
+    assert "ключ" not in str(caught.value)
+
+
 def test_gives_up_after_two_retries() -> None:
     fake = FakeLlm(error(429), error(429), error(429), answer())
 
@@ -162,11 +201,22 @@ def test_permanent_failures_are_not_retried(failure: httpx2.Response) -> None:
     assert len(fake.requests) == 1
 
 
-def test_error_text_never_contains_the_key() -> None:
+@pytest.mark.parametrize(
+    "echo", [f"Incorrect API key provided: {KEY}", "wrong key: sk-t****cret", "can't handle: USER"]
+)
+def test_error_text_never_repeats_what_the_provider_says(echo: str) -> None:
+    """Providers repeat parts of the key or of the query in their messages."""
     with pytest.raises(LlmError) as caught:
-        complete(FakeLlm(error(401, message=f"Incorrect API key provided: {KEY}")))
+        complete(FakeLlm(error(401, message=echo, code=echo, param=echo)))
 
-    assert KEY not in str(caught.value)
+    assert str(caught.value) == "the LLM answered 401"
+
+
+def test_error_text_names_the_reason() -> None:
+    reply = error(400, code="unsupported_value", param="temperature")
+
+    with pytest.raises(LlmError, match="answered 400: code=unsupported_value param=temperature"):
+        complete(FakeLlm(reply))
 
 
 @pytest.mark.parametrize("message", [{"content": None}, {}, {"content": ["parts"]}])
