@@ -236,3 +236,13 @@ def test_report_marks_unfinished_runs() -> None:
 
     assert "unfinished" in report
     assert "1 of 2 cases" in report
+
+
+def test_report_shows_how_many_queries_got_no_valid_answer() -> None:
+    cases = [case("a"), case("b")]
+    run, _, _ = run_llm(cases, answer(), answer("bad"), answer("bad"))
+    report = build_report(cases, [evaluate_fallback(cases), run])
+
+    assert "| Cases run | 2 | 2 |" in report
+    assert "| Without a valid answer | 0 | 1 |" in report
+    assert "| Latency p50, valid answers only |" in report

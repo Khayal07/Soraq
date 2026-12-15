@@ -74,11 +74,12 @@ def _results_table(cases: Sequence[EvalCase], runs: Sequence[Run]) -> list[str]:
         row("Exact match, seed cases", accuracy("exact", "seed")),
         row("Exact match, generated cases", accuracy("exact", "generated")),
         *(row(label, accuracy(field)) for field, label in _METRICS.items()),
-        row("Latency p50", milliseconds(50)),
-        row("Latency p95", milliseconds(95)),
+        row("Latency p50, valid answers only", milliseconds(50)),
+        row("Latency p95, valid answers only", milliseconds(95)),
         row("Tokens, input / output", [_tokens(run) for run in runs]),
         row("API calls (refused with 429)", [_calls(run) for run in runs]),
-        row("Cases answered", [_progress(cases, run) for run in runs]),
+        row("Cases run", [_progress(cases, run) for run in runs]),
+        row("Without a valid answer", [_unanswered(run) for run in runs]),
         row("Date", [run.date for run in runs]),
         row("Settings", [_settings(run) for run in runs]),
     ]
@@ -103,6 +104,10 @@ def _progress(cases: Sequence[EvalCase], run: Run) -> str:
     if run.complete:
         return str(len(run.answers))
     return f"unfinished, {len(run.answers)} of {len(cases)} cases ({_escape(run.stopped or '')})"
+
+
+def _unanswered(run: Run) -> str:
+    return str(sum(answer.got is None for answer in run.answers))
 
 
 def _settings(run: Run) -> str:

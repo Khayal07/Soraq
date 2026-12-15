@@ -6,7 +6,7 @@ A query without a valid answer counts as wrong in every field.
 
 ## Reading the results
 
-- **The LLM is clearly better than the rules**, mostly in what the rules don't try to do: recognizing
+- **gpt-5.4-nano is clearly better than the rules**, mostly in what the rules don't try to do: recognizing
   requests that are not a search, and finding names. On finding the category, the rules are close behind, which
   makes them a usable fallback.
 - **The score of the current prompt is somewhat optimistic.** The prompt was revised once after the first run,
@@ -16,28 +16,34 @@ A query without a valid answer counts as wrong in every field.
 - **One failure was not the model's fault.** With `maximum: 10000` in the JSON schema, "15 km" came back as
   1500: strict mode doesn't let the model write 15000, so it stops one digit earlier. The limit is now applied
   in code. This raised the current prompt from 46 to 47 correct answers.
-- Latency is the time of the API requests alone, without waiting for rate limits.
+- **The free Nemotron model understood every query it answered (34 of 34), but didn't answer the other 15 within
+  10 s**, the same limit as in the API. Its 69% shows how available the free model was during one run, not how
+  well it understands. In the API, the rules would have answered those 15.
+- Free Gemma 4 has no results: it refused every request (429).
+- Latency is the time of the API requests alone, without waiting for rate limits. Requests that timed out are
+  not part of it.
 
 ## Results
 
-| | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 98bba968 |
-|---|---:|---:|---:|
-| **Overall exact match** | 69% (34/49) | 96% (47/49) | 86% (42/49) |
-| Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) |
-| Exact match, generated cases | 61% (17/28) | 93% (26/28) | 79% (22/28) |
-| Intent | 88% (43/49) | 100% (49/49) | 98% (48/49) |
-| Categories, exact set | 94% (46/49) | 100% (49/49) | 94% (46/49) |
-| Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) |
-| Open now | 98% (48/49) | 100% (49/49) | 98% (48/49) |
-| Name | 90% (44/49) | 98% (48/49) | 98% (48/49) |
-| Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) |
-| Latency p50 | < 1 ms | 1174 ms | 1275 ms |
-| Latency p95 | < 1 ms | 1601 ms | 1689 ms |
-| Tokens, input / output | - | 70781 / 1768 | 63088 / 1777 |
-| API calls (refused with 429) | - | 49 (0) | 49 (0) |
-| Cases answered | 49 | 49 | 49 |
-| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 |
-| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
+| | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 98bba968 | nvidia/nemotron-3.5-super-vl:free |
+|---|---:|---:|---:|---:|
+| **Overall exact match** | 69% (34/49) | 96% (47/49) | 86% (42/49) | 69% (34/49) |
+| Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) | 76% (16/21) |
+| Exact match, generated cases | 61% (17/28) | 93% (26/28) | 79% (22/28) | 64% (18/28) |
+| Intent | 88% (43/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
+| Categories, exact set | 94% (46/49) | 100% (49/49) | 94% (46/49) | 69% (34/49) |
+| Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
+| Open now | 98% (48/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
+| Name | 90% (44/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
+| Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) | 69% (34/49) |
+| Latency p50, valid answers only | < 1 ms | 1174 ms | 1275 ms | 1008 ms |
+| Latency p95, valid answers only | < 1 ms | 1601 ms | 1689 ms | 3564 ms |
+| Tokens, input / output | - | 70781 / 1768 | 63088 / 1777 | 44588 / 1306 |
+| API calls (refused with 429) | - | 49 (0) | 49 (0) | 49 (0) |
+| Cases run | 49 | 49 | 49 | 49 |
+| Without a valid answer | 0 | 0 | 0 | 15 |
+| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 |
+| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
 
 ## Failed cases: fallback
 
@@ -77,3 +83,23 @@ A query without a valid answer counts as wrong in every field.
 | Şah Plov hardadır | categories: none | categories: restaurant | az, a name that contains a dish (generated) |
 | bar 15 km radiusda | radius_m: 10000 | radius_m: 1500 | az, distance above the maximum (generated) |
 | yaxında nə var? | intent: search | intent: unsupported | az, no type at all (generated) |
+
+## Failed cases: nvidia/nemotron-3.5-super-vl:free
+
+| Query | Expected | Got | Note |
+|---|---|---|---|
+| tea house near me | intent: search, categories: chayxana, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | en (seed) |
+| qəlyan çəkmək istəyirəm | intent: search, categories: hookah_lounge, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az (seed) |
+| кальянная поблизости, открыта сейчас | intent: search, categories: hookah_lounge, radius_m: None, open_now: True, name_query: None | no answer: the LLM request timed out | ru, open now (seed) |
+| harda qelyan satilir | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, no special letters, buying hookah (seed) |
+| сигареты купить | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | ru (seed) |
+| qəhvə içməyə yer axtarıram | intent: search, categories: coffee_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, the other word for coffee (generated) |
+| ucuz döner harda var | intent: search, categories: fast_food, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az (generated) |
+| шаурма рядом | intent: search, categories: fast_food, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | ru, a dish instead of a type (generated) |
+| ailəvi restoran, 3 km radiusda | intent: search, categories: restaurant, radius_m: 3000, open_now: False, name_query: None | no answer: the LLM request timed out | az, distance (generated) |
+| plov yemək istəyirəm | intent: search, categories: restaurant, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, a dish instead of a type (generated) |
+| где попить чай на открытом воздухе | intent: search, categories: chayxana, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | ru, outdoors is not open now (generated) |
+| açıq havada kafe | intent: search, categories: cafe, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, outdoors is not open now (generated) |
+| indi açıq bar | intent: search, categories: bar, radius_m: None, open_now: True, name_query: None | no answer: the LLM request timed out | az, open now (generated) |
+| vape shop nearby | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | en (generated) |
+| siqaret almaq lazimdir | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, no special letters (generated) |
