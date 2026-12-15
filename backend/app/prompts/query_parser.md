@@ -42,6 +42,7 @@ If several types are asked for, list all of them. If the person asks what is aro
 - A name alone gives no category. Use [] even if you know what the place serves, and even if its name contains a dish or a type of place.
 - If the person gives both a type and a name, fill both fields.
 - Smoking hookah gives the category "hookah_lounge" and the attribute "hookah". Buying hookah gives only the category "tobacco_shop".
+- "Qəlyanaltı" is a snack or a light meal. It is a different word from "qəlyan" and gives no hookah.
 
 # Examples
 

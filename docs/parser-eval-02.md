@@ -9,13 +9,20 @@ A query without a valid answer counts as wrong in every field.
 - **gpt-5.4-nano is clearly better than the rules**, mostly in what the rules don't try to do: recognizing
   requests that are not a search, and finding names. On finding the category, the rules are close behind, which
   makes them a usable fallback.
-- **The score of the current prompt is somewhat optimistic.** The prompt was revised once after the first run,
-  based on its failures, and then measured on the same queries. The first run is the column "earlier prompt".
-  No query from the cases is used as an example in the prompt, and a test checks that.
+- **The scores after the first run are somewhat optimistic.** The first run (prompt 98bba968, 42 of 49) is the only
+  one whose prompt was written without seeing any results. Prompt 19d59650 was revised after its failures and
+  measured on the same queries. No query from the cases is used as an example in the prompt, and a test checks
+  that.
+- **The current prompt scores one query lower than the one before it, on purpose.** The earlier prompt took
+  "qəlyanaltı" (a snack) for "qəlyan" (hookah) and searched for hookah lounges. No case covers this. Fixing it made
+  "acmışam, yaxında fast food" come back with an invented `open_now`, which search doesn't apply yet. Another
+  wording also got 47 right, but took buying hookah for smoking it in a seed case, so it was dropped.
+- **One or two borderline queries change with almost any edit of the prompt.** Differences that small between two
+  prompts say little.
 - **The generated cases have not been reviewed by a person yet.** The seed cases were written by hand.
 - **One failure was not the model's fault.** With `maximum: 10000` in the JSON schema, "15 km" came back as
   1500: strict mode doesn't let the model write 15000, so it stops one digit earlier. The limit is now applied
-  in code. This raised the current prompt from 46 to 47 correct answers.
+  in code. This raised prompt 19d59650 from 46 to 47 correct answers.
 - **The free Nemotron model understood every query it answered (34 of 34), but didn't answer the other 15 within
   10 s**, the same limit as in the API. Its 69% shows how available the free model was during one run, not how
   well it understands. In the API, the rules would have answered those 15.
@@ -25,25 +32,25 @@ A query without a valid answer counts as wrong in every field.
 
 ## Results
 
-| | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 98bba968 | nvidia/nemotron-3.5-super-vl:free |
-|---|---:|---:|---:|---:|
-| **Overall exact match** | 69% (34/49) | 96% (47/49) | 86% (42/49) | 69% (34/49) |
-| Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) | 76% (16/21) |
-| Exact match, generated cases | 61% (17/28) | 93% (26/28) | 79% (22/28) | 64% (18/28) |
-| Intent | 88% (43/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
-| Categories, exact set | 94% (46/49) | 100% (49/49) | 94% (46/49) | 69% (34/49) |
-| Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
-| Open now | 98% (48/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
-| Name | 90% (44/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
-| Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) | 69% (34/49) |
-| Latency p50, valid answers only | < 1 ms | 1174 ms | 1275 ms | 1008 ms |
-| Latency p95, valid answers only | < 1 ms | 1601 ms | 1689 ms | 3564 ms |
-| Tokens, input / output | - | 70781 / 1768 | 63088 / 1777 | 44588 / 1306 |
-| API calls (refused with 429) | - | 49 (0) | 49 (0) | 49 (0) |
-| Cases run | 49 | 49 | 49 | 49 |
-| Without a valid answer | 0 | 0 | 0 | 15 |
-| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 |
-| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
+| | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 19d59650 | gpt-5.4-nano, earlier prompt 98bba968 | nvidia/nemotron-3.5-super-vl:free, earlier prompt 19d59650 |
+|---|---:|---:|---:|---:|---:|
+| **Overall exact match** | 69% (34/49) | 94% (46/49) | 96% (47/49) | 86% (42/49) | 69% (34/49) |
+| Exact match, seed cases | 81% (17/21) | 95% (20/21) | 100% (21/21) | 95% (20/21) | 76% (16/21) |
+| Exact match, generated cases | 61% (17/28) | 93% (26/28) | 93% (26/28) | 79% (22/28) | 64% (18/28) |
+| Intent | 88% (43/49) | 100% (49/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
+| Categories, exact set | 94% (46/49) | 100% (49/49) | 100% (49/49) | 94% (46/49) | 69% (34/49) |
+| Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
+| Open now | 98% (48/49) | 98% (48/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
+| Name | 90% (44/49) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
+| Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) | 100% (49/49) | 69% (34/49) |
+| Latency p50, valid answers only | < 1 ms | 1235 ms | 1174 ms | 1275 ms | 1008 ms |
+| Latency p95, valid answers only | < 1 ms | 1807 ms | 1601 ms | 1689 ms | 3564 ms |
+| Tokens, input / output | - | 72496 / 1768 | 70781 / 1768 | 63088 / 1777 | 44588 / 1306 |
+| API calls (refused with 429) | - | 49 (0) | 49 (0) | 49 (0) | 49 (0) |
+| Cases run | 49 | 49 | 49 | 49 | 49 |
+| Without a valid answer | 0 | 0 | 0 | 0 | 15 |
+| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 |
+| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
 
 ## Failed cases: fallback
 
@@ -69,6 +76,14 @@ A query without a valid answer counts as wrong in every field.
 
 | Query | Expected | Got | Note |
 |---|---|---|---|
+| acmışam, yaxında fast food | open_now: False | open_now: True | mixed az + en (seed) |
+| Entree coffee shop | name_query: Entree | name_query: None | en, brand and type (generated) |
+| yarım saat piyada məsafədə restoran | radius_m: 2400 | radius_m: 400 | az, walking time in words: half an hour (generated) |
+
+## Failed cases: gpt-5.4-nano, earlier prompt 19d59650
+
+| Query | Expected | Got | Note |
+|---|---|---|---|
 | Entree coffee shop | name_query: Entree | name_query: None | en, brand and type (generated) |
 | yarım saat piyada məsafədə restoran | radius_m: 2400 | radius_m: 400 | az, walking time in words: half an hour (generated) |
 
@@ -84,7 +99,7 @@ A query without a valid answer counts as wrong in every field.
 | bar 15 km radiusda | radius_m: 10000 | radius_m: 1500 | az, distance above the maximum (generated) |
 | yaxında nə var? | intent: search | intent: unsupported | az, no type at all (generated) |
 
-## Failed cases: nvidia/nemotron-3.5-super-vl:free
+## Failed cases: nvidia/nemotron-3.5-super-vl:free, earlier prompt 19d59650
 
 | Query | Expected | Got | Note |
 |---|---|---|---|
