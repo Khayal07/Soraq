@@ -12,12 +12,21 @@ _RETRY_WAITS_S = (0.5, 1.5)
 
 
 class LlmError(Exception):
-    """The LLM gave no usable answer. `permanent` means that trying again would not help."""
+    """The LLM gave no usable answer.
+
+    `permanent` means that trying again would not help. `status` is the HTTP status, if any.
+    """
 
     def __init__(
-        self, message: str, *, permanent: bool = False, retry_after_s: float = 0.0
+        self,
+        message: str,
+        *,
+        status: int | None = None,
+        permanent: bool = False,
+        retry_after_s: float = 0.0,
     ) -> None:
         super().__init__(message)
+        self.status = status
         self.permanent = permanent
         self.retry_after_s = retry_after_s
 
@@ -138,6 +147,7 @@ class LlmClient:
         out_of_credit = details.get("code") == "insufficient_quota"
         return LlmError(
             f"the LLM answered {status}: {message}",
+            status=status,
             permanent=out_of_credit or not (status == 429 or status >= 500),
             retry_after_s=_to_seconds(response.headers.get("Retry-After")),
         )

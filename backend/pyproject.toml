@@ -32,7 +32,7 @@ app = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", ".."]
 
 [tool.ruff]
 line-length = 100
@@ -46,3 +46,4 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.isort]
 # The local alembic/ folder would otherwise be mistaken for the library.
 known-third-party = ["alembic"]
+known-first-party = ["app", "eval"]
