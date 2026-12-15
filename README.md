@@ -7,7 +7,12 @@ near a point. See the [data report](docs/data-report-01.md) for what OpenStreetM
 
 ## Setup
 
-You need Docker and Python 3.12.
+You need Git, Docker and Python 3.12.
+
+```
+git clone https://github.com/Khayal07/Soraq.git
+cd Soraq
+```
 
 **1. Create the settings file and start the database** (from the repo root)
 
@@ -44,6 +49,10 @@ py -3.12 -m venv .venv
 pip install -e ".[dev]"
 ```
 
+In Git Bash on Windows, activate with `source .venv/Scripts/activate`. If PowerShell refuses to run
+`Activate.ps1`, allow it for the current window first:
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
+
 Run everything below from `backend/` with the virtual environment active.
 
 **3. Create the tables and import the places**
@@ -57,11 +66,14 @@ The import prints a data report. It is safe to run again: known places are updat
 The downloaded data is cached in `data/raw/`. The public Overpass server is often busy, so the first
 download may take a few tries; the script waits and retries on its own.
 
+The import never deletes rows. Places that were removed from OpenStreetMap, or that came from an earlier
+`--area bbox` run, stay in the table.
+
 | Option | Effect |
 |---|---|
 | `--refresh` | Download again instead of using the cache |
 | `--area bbox` | Use an approximate rectangle instead of the 12 raions of Baku |
-| `--report PATH` | Also save the report to a file |
+| `--report PATH` | Also save the report to a file, replacing it. `docs/data-report-01.md` has hand-written notes, so use another path |
 
 ## Run the API
 
