@@ -91,6 +91,7 @@ def test_json_mode_and_unset_options() -> None:
         error(503),
         httpx2.ConnectError("down"),
         httpx2.ReadError("cut"),
+        httpx2.DecodingError("broken compression"),
         httpx2.Response(502, text="<html>bad gateway</html>"),
         httpx2.Response(200, text="not json"),
         httpx2.Response(200, json=["not", "an", "object"]),

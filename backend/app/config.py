@@ -1,10 +1,14 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated, Literal
 
-from pydantic import SecretStr
+from pydantic import BeforeValidator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# "LLM_TEMPERATURE=" in .env means the same as leaving the line out
+BlankIsNone = BeforeValidator(lambda value: None if value == "" else value)
 
 
 class Settings(BaseSettings):
@@ -23,6 +27,11 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
+    # "schema" enforces the answer format; "object" is for models that only know plain JSON mode.
+    llm_json_mode: Literal["schema", "object"] = "schema"
+    # Sent only when set, because not every model accepts them.
+    llm_reasoning_effort: Annotated[str | None, BlankIsNone] = None
+    llm_temperature: Annotated[float | None, BlankIsNone] = None
 
 
 @lru_cache

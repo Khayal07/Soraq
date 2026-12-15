@@ -103,7 +103,7 @@ class LlmClient:
                 headers={"Authorization": f"Bearer {self._api_key}"},
                 timeout=None,  # the deadline in complete() covers the whole call
             )
-        except httpx2.TransportError as error:
+        except httpx2.RequestError as error:
             raise LlmError(f"the LLM is unreachable ({type(error).__name__})") from error
         latency_ms = (time.perf_counter() - started) * 1000
 
