@@ -1,0 +1,74 @@
+import logging
+import unicodedata
+from enum import StrEnum
+from typing import Annotated, Any, Literal, Self
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, model_validator
+
+from app.services.categories import Category
+
+logger = logging.getLogger(__name__)
+
+MIN_RADIUS_M = 100
+MAX_RADIUS_M = 10_000
+
+
+class Attribute(StrEnum):
+    QUIET = "quiet"
+    WIFI = "wifi"
+    OUTDOOR_SEATING = "outdoor_seating"
+    SHOWS_FOOTBALL = "shows_football"
+    LATE_NIGHT = "late_night"
+    CHEAP = "cheap"
+    FAMILY_FRIENDLY = "family_friendly"
+    HOOKAH = "hookah"
+
+
+def clean_text(text: str) -> str:
+    """Remove control characters and broken Unicode, and collapse whitespace."""
+    return " ".join(
+        "".join(
+            " " if unicodedata.category(char) in ("Cc", "Cs") else char for char in text
+        ).split()
+    )
+
+
+def _drop_unknown_attributes(value: Any) -> Any:  # noqa: ANN401
+    if not isinstance(value, list | tuple):
+        return value
+    known = tuple(Attribute(item) for item in value if item in list(Attribute))
+    if len(known) < len(value):
+        unknown = [str(item)[:40] for item in value if item not in known]
+        logger.warning("Dropped unknown attributes: %s", unknown)
+    return known
+
+
+class SearchFilters(BaseModel):
+    """What the person is looking for."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    intent: Literal["search", "unsupported"]
+    categories: tuple[Category, ...]
+    attributes: Annotated[tuple[Attribute, ...], BeforeValidator(_drop_unknown_attributes)]
+    radius_m: Annotated[int, Field(ge=MIN_RADIUS_M, le=MAX_RADIUS_M)] | None
+    open_now: bool
+    name_query: Annotated[str, AfterValidator(clean_text)] | None
+
+    @model_validator(mode="after")
+    def _make_consistent(self) -> Self:
+        if self.intent == "unsupported":
+            self.categories, self.attributes = (), ()
+            self.radius_m, self.open_now, self.name_query = None, False, None
+            return self
+
+        categories, attributes = list(self.categories), list(self.attributes)
+        if Category.HOOKAH_LOUNGE in categories:
+            attributes.append(Attribute.HOOKAH)
+        elif Attribute.HOOKAH in attributes and Category.TOBACCO_SHOP not in categories:
+            categories.append(Category.HOOKAH_LOUNGE)
+        # dict.fromkeys drops repeats and keeps the order
+        self.categories = tuple(dict.fromkeys(categories))
+        self.attributes = tuple(dict.fromkeys(attributes))
+        self.name_query = self.name_query or None
+        return self

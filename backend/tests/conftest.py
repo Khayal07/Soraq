@@ -15,13 +15,17 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 
 def _use_test_database() -> str:
-    """Point the whole app at the test database, so tests can never touch real data."""
+    """Point the whole app at the test database, so tests can never touch real data.
+
+    Environment variables win over .env, so this holds whatever the developer has configured.
+    """
     url = get_settings().test_database_url
     if not url:
         raise RuntimeError("TEST_DATABASE_URL is not set, see .env.example")
     if not (make_url(url).database or "").endswith("_test"):
         raise RuntimeError("TEST_DATABASE_URL must name a database ending in _test: tests wipe it")
     os.environ["DATABASE_URL"] = url
+    os.environ["LLM_API_KEY"] = ""  # tests must never reach a real LLM
     get_settings.cache_clear()
     return url
 
