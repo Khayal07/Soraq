@@ -1,0 +1,86 @@
+"""Rule-based query parser, used when the LLM is not available.
+
+It finds categories, distances and "open now". It does not recognize unsupported requests,
+place names or attributes other than hookah.
+"""
+
+import re
+
+from app.services.categories import (
+    CHAYXANA_NAME,
+    COFFEE_NAME,
+    HOOKAH_NAME,
+    TEA_WORD,
+    Category,
+    normalize,
+)
+from app.services.filters import MAX_RADIUS_M, MIN_RADIUS_M, SearchFilters
+
+WALKING_M_PER_MINUTE = 80
+
+# All patterns run against normalize()d queries: lowercase, with plain Latin letters.
+_TEA = re.compile(rf"{CHAYXANA_NAME.pattern}|{TEA_WORD.pattern}|\btea\b")
+_TOBACCO = re.compile(r"tutun|siqaret|sigaret|cigarette|tobacco|\bvape|сигарет|табак|вейп")
+_BUY_OR_SELL = re.compile(
+    r"\bsat(?:il|is|an|ir)|\bal(?:maq|im|aq|a)\b|magaza|dukan"
+    r"|купить|куплю|прода|магазин|\bbuy\b|\bsell|\bsold\b|hookah (?:shop|store)"
+)
+_OTHER_CATEGORIES = {
+    Category.COFFEE_SHOP: COFFEE_NAME,
+    Category.CAFE: re.compile(r"\bkafe|\bcafe|кафе"),
+    Category.RESTAURANT: re.compile(r"restoran|restaurant|ресторан"),
+    Category.FAST_FOOD: re.compile(r"fast ?food|fastfud|фаст ?фуд|\bdoner|burger|бургер|шаурм"),
+    Category.BAR: re.compile(
+        r"\bbar(?:i|da|lar\w*)?\b|\bpubs?\b|\bpab\b|\bpive|\bbeer\b|\bбар(?:ы|е|а|ов)?\b|\bпаб|\bпив"
+    ),
+}
+
+_DISTANCE = re.compile(
+    r"(?<![\d.,])(\d{1,6}(?:[.,]\d{1,3})?)\s*"
+    r"(?:(km|км|kilometr\w*|kilometers?|километр\w*)|m|м|metr\w*|meters?|метр\w*)\b"
+)
+_MINUTES = re.compile(r"(?<!\d)(\d{1,3})[\s-]*(?:deqiqe|deq\b|минут|мин\b|minute|min\b)")
+
+# "aciq hava" is the open air, and "открытая" / "открытой" describe terraces,
+# so those forms count only together with a word for "now".
+_OPEN_NOW = re.compile(
+    r"\bindi\b.*\baciq(?! hava)|\baciq(?! hava)\w*\b.*\bindi\b|\bhazirda aciq(?! hava)|\baciqdir"
+    r"|\bоткрыт[аоы]?\b|\bоткрыт\w* сейчас\b|\bсейчас открыт|\bсейчас работа|\bработа\w+ сейчас\b"
+    r"|\bopen now\b|\bnow open\b"
+)
+
+
+def parse_with_rules(query: str) -> SearchFilters:
+    text = normalize(query)
+    return SearchFilters(
+        intent="search",
+        categories=_find_categories(text),
+        attributes=(),
+        radius_m=_find_radius(text),
+        open_now=_OPEN_NOW.search(text) is not None,
+        name_query=None,
+    )
+
+
+def _find_categories(text: str) -> tuple[Category, ...]:
+    found = []
+    if _TEA.search(text):
+        found.append(Category.CHAYXANA)
+    hookah = HOOKAH_NAME.search(text) is not None
+    buying_hookah = hookah and _BUY_OR_SELL.search(text) is not None
+    if hookah and not buying_hookah:
+        found.append(Category.HOOKAH_LOUNGE)
+    found += [category for category, words in _OTHER_CATEGORIES.items() if words.search(text)]
+    if buying_hookah or _TOBACCO.search(text):
+        found.append(Category.TOBACCO_SHOP)
+    return tuple(found)
+
+
+def _find_radius(text: str) -> int | None:
+    if match := _DISTANCE.search(text):
+        meters = float(match[1].replace(",", ".")) * (1000 if match[2] else 1)
+    elif match := _MINUTES.search(text):
+        meters = int(match[1]) * WALKING_M_PER_MINUTE
+    else:
+        return None
+    return min(max(round(meters), MIN_RADIUS_M), MAX_RADIUS_M)

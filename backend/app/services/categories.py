@@ -23,17 +23,17 @@ NAME_KEYS = ("name", "name:az", "name:ru", "name:en")
 _TO_PLAIN_LATIN = str.maketrans("çəğıöşü", "cegiosu")
 
 # Patterns run against normalize()d names, so they are lowercase and use plain Latin letters.
-_CHAYXANA_NAME = re.compile(
+CHAYXANA_NAME = re.compile(
     r"cayxana|chayxana|cay evi|cay bagi|tea house|chaihona|чайхана|чайхона|чайная"
 )
 # "çay" also appears inside unrelated words, so it must stand alone, and it only counts for cafes.
 TEA_WORD = re.compile(r"\b(?:cay|чай)\b")
-_HOOKAH_NAME = re.compile(
+HOOKAH_NAME = re.compile(
     r"qelyan(?! ?alti)"  # "qəlyanaltı" is breakfast or a snack
     r"|nargile(?! dairesi)"  # "Nargilə dairəsi" is a location that branches are named after
     r"|kalyan|кальян|hookah|shisha"
 )
-_COFFEE_NAME = re.compile(r"coffee|kofe|кофе")
+COFFEE_NAME = re.compile(r"coffee|kofe|кофе")
 
 _BY_AMENITY = {
     "cafe": Category.CAFE,
@@ -68,17 +68,17 @@ def classify(tags: Mapping[str, str]) -> tuple[Category, CategorySource]:
     # Many cafes list tea among other things, so it only counts when it is the only cuisine.
     if amenity == "cafe" and cuisines == {"tea"}:
         return Category.CHAYXANA, "tags"
-    if _named(tags, _CHAYXANA_NAME) or (amenity == "cafe" and _named(tags, TEA_WORD)):
+    if _named(tags, CHAYXANA_NAME) or (amenity == "cafe" and _named(tags, TEA_WORD)):
         return Category.CHAYXANA, "name"
 
     if amenity == "hookah_lounge":
         return Category.HOOKAH_LOUNGE, "tags"
-    if _named(tags, _HOOKAH_NAME):
+    if _named(tags, HOOKAH_NAME):
         return Category.HOOKAH_LOUNGE, "name"
 
     if amenity == "cafe" and "coffee_shop" in cuisines:
         return Category.COFFEE_SHOP, "tags"
-    if _named(tags, _COFFEE_NAME):
+    if _named(tags, COFFEE_NAME):
         return Category.COFFEE_SHOP, "name"
 
     if amenity in _BY_AMENITY:
@@ -95,4 +95,4 @@ def map_category(tags: Mapping[str, str]) -> str:
 
 def is_chayxana_by_tea_word_only(tags: Mapping[str, str]) -> bool:
     """True if nothing but a separate word "çay" in the name makes this place a chayxana."""
-    return classify(tags) == (Category.CHAYXANA, "name") and not _named(tags, _CHAYXANA_NAME)
+    return classify(tags) == (Category.CHAYXANA, "name") and not _named(tags, CHAYXANA_NAME)
