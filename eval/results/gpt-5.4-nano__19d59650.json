@@ -26,7 +26,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1471.1438999984239,
+   "latency_ms": 1295.2901999997266,
    "input_tokens": 1444,
    "output_tokens": 37
   },
@@ -43,7 +43,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1053.4833000019717,
+   "latency_ms": 1163.9031000013347,
    "input_tokens": 1445,
    "output_tokens": 37
   },
@@ -60,7 +60,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1204.350699998031,
+   "latency_ms": 1063.0199999977776,
    "input_tokens": 1440,
    "output_tokens": 37
   },
@@ -77,7 +77,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1148.7234999985958,
+   "latency_ms": 988.2214999997814,
    "input_tokens": 1441,
    "output_tokens": 37
   },
@@ -96,7 +96,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1218.934900000022,
+   "latency_ms": 1737.776699999813,
    "input_tokens": 1448,
    "output_tokens": 40
   },
@@ -115,7 +115,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1197.4622000016097,
+   "latency_ms": 1038.7172000009741,
    "input_tokens": 1447,
    "output_tokens": 40
   },
@@ -132,7 +132,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1533.7234000035096,
+   "latency_ms": 1340.4499999996915,
    "input_tokens": 1444,
    "output_tokens": 37
   },
@@ -149,7 +149,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1114.2196000000695,
+   "latency_ms": 1364.4217000000936,
    "input_tokens": 1442,
    "output_tokens": 37
   },
@@ -168,7 +168,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1575.580099997751,
+   "latency_ms": 1131.7194000002928,
    "input_tokens": 1441,
    "output_tokens": 37
   },
@@ -185,7 +185,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1227.5812000007136,
+   "latency_ms": 1064.648199997464,
    "input_tokens": 1451,
    "output_tokens": 35
   },
@@ -202,7 +202,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1240.419000001566,
+   "latency_ms": 1519.6264000005613,
    "input_tokens": 1450,
    "output_tokens": 35
   },
@@ -219,7 +219,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1034.7626000002492,
+   "latency_ms": 1335.8254000013403,
    "input_tokens": 1445,
    "output_tokens": 35
   },
@@ -236,7 +236,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1107.3145999980625,
+   "latency_ms": 1049.3177999996988,
    "input_tokens": 1441,
    "output_tokens": 35
   },
@@ -253,7 +253,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1296.985400000267,
+   "latency_ms": 1227.3673999989114,
    "input_tokens": 1444,
    "output_tokens": 34
   },
@@ -271,7 +271,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1177.2417000029236,
+   "latency_ms": 1098.316400002659,
    "input_tokens": 1448,
    "output_tokens": 40
   },
@@ -288,7 +288,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 971.3259999989532,
+   "latency_ms": 977.5084000029892,
    "input_tokens": 1440,
    "output_tokens": 35
   },
@@ -308,7 +308,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1058.4853000000294,
+   "latency_ms": 1290.7688000013877,
    "input_tokens": 1447,
    "output_tokens": 43
   },
@@ -323,7 +323,7 @@
     "name_query": "Lavazza"
    },
    "error": null,
-   "latency_ms": 1210.007499998028,
+   "latency_ms": 1089.7679999980028,
    "input_tokens": 1442,
    "output_tokens": 33
   },
@@ -338,7 +338,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1235.5289999977686,
+   "latency_ms": 1296.150400001352,
    "input_tokens": 1442,
    "output_tokens": 32
   },
@@ -353,7 +353,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1085.890099999233,
+   "latency_ms": 1043.749200001912,
    "input_tokens": 1442,
    "output_tokens": 32
   },
@@ -368,7 +368,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1207.7355000001262,
+   "latency_ms": 1005.5232000013348,
    "input_tokens": 1444,
    "output_tokens": 32
   },
@@ -385,7 +385,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1487.0644000002358,
+   "latency_ms": 1029.956200000015,
    "input_tokens": 1448,
    "output_tokens": 35
   },
@@ -404,7 +404,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 968.0785999989894,
+   "latency_ms": 1000.7701000031375,
    "input_tokens": 1444,
    "output_tokens": 37
   },
@@ -421,7 +421,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1063.8962000011816,
+   "latency_ms": 1080.5564999973285,
    "input_tokens": 1441,
    "output_tokens": 35
   },
@@ -440,7 +440,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1251.5873000011197,
+   "latency_ms": 1413.8850000017555,
    "input_tokens": 1447,
    "output_tokens": 39
   },
@@ -457,7 +457,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1201.7669000015303,
+   "latency_ms": 1372.5448999975924,
    "input_tokens": 1444,
    "output_tokens": 34
   },
@@ -476,7 +476,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1572.600000003149,
+   "latency_ms": 1088.801700003387,
    "input_tokens": 1447,
    "output_tokens": 42
   },
@@ -495,7 +495,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1465.5801999979303,
+   "latency_ms": 1272.1853000002739,
    "input_tokens": 1444,
    "output_tokens": 40
   },
@@ -512,7 +512,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1150.8874999999534,
+   "latency_ms": 1045.7688000024064,
    "input_tokens": 1441,
    "output_tokens": 34
   },
@@ -529,7 +529,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1271.1306999990484,
+   "latency_ms": 1477.4743000016315,
    "input_tokens": 1441,
    "output_tokens": 37
   },
@@ -546,7 +546,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 2973.6749999974563,
+   "latency_ms": 1148.9211000007344,
    "input_tokens": 1445,
    "output_tokens": 37
   },
@@ -565,7 +565,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1085.2835999976378,
+   "latency_ms": 1741.1485999982688,
    "input_tokens": 1445,
    "output_tokens": 40
   },
@@ -584,7 +584,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 2580.68689999709,
+   "latency_ms": 1600.826000001689,
    "input_tokens": 1443,
    "output_tokens": 40
   },
@@ -603,7 +603,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1297.2157999975025,
+   "latency_ms": 1186.5044999976817,
    "input_tokens": 1446,
    "output_tokens": 38
   },
@@ -622,7 +622,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1940.0138999990304,
+   "latency_ms": 1082.8283999981068,
    "input_tokens": 1444,
    "output_tokens": 39
   },
@@ -637,7 +637,7 @@
     "name_query": "McDonald's"
    },
    "error": null,
-   "latency_ms": 1362.5533000013093,
+   "latency_ms": 1174.2659999981697,
    "input_tokens": 1446,
    "output_tokens": 33
   },
@@ -652,7 +652,7 @@
     "name_query": "KFC"
    },
    "error": null,
-   "latency_ms": 1194.4837999981246,
+   "latency_ms": 1008.3368000014161,
    "input_tokens": 1449,
    "output_tokens": 34
   },
@@ -669,7 +669,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1078.8294999983918,
+   "latency_ms": 1180.3040000013425,
    "input_tokens": 1441,
    "output_tokens": 35
   },
@@ -684,7 +684,7 @@
     "name_query": "Şah Plov"
    },
    "error": null,
-   "latency_ms": 1059.691999998904,
+   "latency_ms": 1233.183899999858,
    "input_tokens": 1443,
    "output_tokens": 35
   },
@@ -701,7 +701,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1179.5079999974405,
+   "latency_ms": 1403.4275000012713,
    "input_tokens": 1450,
    "output_tokens": 35
   },
@@ -718,7 +718,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1323.9979999998468,
+   "latency_ms": 1160.5881999967096,
    "input_tokens": 1446,
    "output_tokens": 34
   },
@@ -730,12 +730,12 @@
      "bar"
     ],
     "attributes": [],
-    "radius_m": 1500,
+    "radius_m": 10000,
     "open_now": false,
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1211.856000001717,
+   "latency_ms": 1083.7119999996503,
    "input_tokens": 1443,
    "output_tokens": 35
   },
@@ -750,7 +750,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1091.6715999992448,
+   "latency_ms": 1259.8293000010017,
    "input_tokens": 1443,
    "output_tokens": 32
   },
@@ -768,7 +768,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1464.918099998613,
+   "latency_ms": 1302.5866999996651,
    "input_tokens": 1441,
    "output_tokens": 36
   },
@@ -787,7 +787,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1287.1808000018063,
+   "latency_ms": 1013.7555999972392,
    "input_tokens": 1444,
    "output_tokens": 36
   },
@@ -805,7 +805,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1104.4767999992473,
+   "latency_ms": 1186.1522999970475,
    "input_tokens": 1445,
    "output_tokens": 40
   },
@@ -820,7 +820,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1104.8794000016642,
+   "latency_ms": 969.2814000009093,
    "input_tokens": 1444,
    "output_tokens": 32
   },
@@ -835,7 +835,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1863.4645999991335,
+   "latency_ms": 1545.0498999998672,
    "input_tokens": 1455,
    "output_tokens": 32
   },
@@ -850,7 +850,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 1220.7296999986283,
+   "latency_ms": 1395.444800000405,
    "input_tokens": 1443,
    "output_tokens": 32
   }

@@ -4,21 +4,35 @@
 An exact match needs the right intent, categories, radius, open now and name.
 A query without a valid answer counts as wrong in every field.
 
+## Reading the results
+
+- **The LLM is clearly better than the rules**, mostly in what the rules don't try to do: recognizing
+  requests that are not a search, and finding names. On finding the category, the rules are close behind, which
+  makes them a usable fallback.
+- **The score of the current prompt is somewhat optimistic.** The prompt was revised once after the first run,
+  based on its failures, and then measured on the same queries. The first run is the column "earlier prompt".
+  No query from the cases is used as an example in the prompt, and a test checks that.
+- **The generated cases have not been reviewed by a person yet.** The seed cases were written by hand.
+- **One failure was not the model's fault.** With `maximum: 10000` in the JSON schema, "15 km" came back as
+  1500: strict mode doesn't let the model write 15000, so it stops one digit earlier. The limit is now applied
+  in code. This raised the current prompt from 46 to 47 correct answers.
+- Latency is the time of the API requests alone, without waiting for rate limits.
+
 ## Results
 
 | | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 98bba968 |
 |---|---:|---:|---:|
-| **Overall exact match** | 69% (34/49) | 94% (46/49) | 86% (42/49) |
+| **Overall exact match** | 69% (34/49) | 96% (47/49) | 86% (42/49) |
 | Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) |
-| Exact match, generated cases | 61% (17/28) | 89% (25/28) | 79% (22/28) |
+| Exact match, generated cases | 61% (17/28) | 93% (26/28) | 79% (22/28) |
 | Intent | 88% (43/49) | 100% (49/49) | 98% (48/49) |
 | Categories, exact set | 94% (46/49) | 100% (49/49) | 94% (46/49) |
-| Radius, within ±20% | 98% (48/49) | 96% (47/49) | 98% (48/49) |
+| Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) |
 | Open now | 98% (48/49) | 100% (49/49) | 98% (48/49) |
 | Name | 90% (44/49) | 98% (48/49) | 98% (48/49) |
 | Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) |
-| Latency p50 | < 1 ms | 1210 ms | 1275 ms |
-| Latency p95 | < 1 ms | 1940 ms | 1689 ms |
+| Latency p50 | < 1 ms | 1174 ms | 1275 ms |
+| Latency p95 | < 1 ms | 1601 ms | 1689 ms |
 | Tokens, input / output | - | 70781 / 1768 | 63088 / 1777 |
 | API calls (refused with 429) | - | 49 (0) | 49 (0) |
 | Cases answered | 49 | 49 | 49 |
@@ -51,7 +65,6 @@ A query without a valid answer counts as wrong in every field.
 |---|---|---|---|
 | Entree coffee shop | name_query: Entree | name_query: None | en, brand and type (generated) |
 | yarım saat piyada məsafədə restoran | radius_m: 2400 | radius_m: 400 | az, walking time in words: half an hour (generated) |
-| bar 15 km radiusda | radius_m: 10000 | radius_m: 1500 | az, distance above the maximum (generated) |
 
 ## Failed cases: gpt-5.4-nano, earlier prompt 98bba968
 
