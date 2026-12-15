@@ -20,16 +20,16 @@ Always give all six fields.
 - "bar": bar, бар, pub; beer, wine or other alcohol
 - "tobacco_shop": buying cigarettes, tobacco, vapes or hookah
 
-If several types are asked for, list all of them. If no type is asked for, use [].
+If several types are asked for, list all of them. If the person asks what is around without naming a type, the intent is still "search", with [].
 
 **attributes**: only from this list, and only those that were asked for: "quiet", "wifi", "outdoor_seating", "shows_football", "late_night", "cheap", "family_friendly", "hookah".
 
 **radius_m**: a whole number of meters from 100 to 10000, or null.
 - Fill it only if the request contains a number for the distance or for the walking time. Walking covers 80 meters per minute.
 - Words such as "yaxında", "рядом", "поблизости", "near me" are not a distance: use null.
-- A longer distance becomes 10000, a shorter one 100.
+- 1 km is 1000 meters. Anything above 10000 becomes 10000, anything below 100 becomes 100: "12 km" is 12000 meters, so 10000.
 
-**open_now**: true only if the place has to be open at this moment ("indi açıq", "открыто сейчас", "open now"). "Açıq havada" and "открытая терраса" mean sitting outdoors, not open now.
+**open_now**: true only if the request says that the place has to be open at this moment ("indi açıq", "открыто сейчас", "open now"). Being hungry or in a hurry does not count. "Açıq havada" and "открытая терраса" mean sitting outdoors, not open now.
 
 **name_query**: the name of a specific place or brand, or null.
 - Leave out case endings: "Starbucksda" becomes "Starbucks".
@@ -39,7 +39,8 @@ If several types are asked for, list all of them. If no type is asked for, use [
 # Rules
 
 - Never add anything that was not asked for.
-- A name alone says nothing about the type. Use categories [] even if you know the brand.
+- A name alone gives no category. Use [] even if you know what the place serves, and even if its name contains a dish or a type of place.
+- If the person gives both a type and a name, fill both fields.
 - Smoking hookah gives the category "hookah_lounge" and the attribute "hookah". Buying hookah gives only the category "tobacco_shop".
 
 # Examples
@@ -61,6 +62,12 @@ yaxında kafe с террасой
 
 Starbucks yaxındadır?
 {"intent":"search","categories":[],"attributes":[],"radius_m":null,"open_now":false,"name_query":"Starbucks"}
+
+Burger King hardadır, 1 km-ə qədər
+{"intent":"search","categories":[],"attributes":[],"radius_m":1000,"open_now":false,"name_query":"Burger King"}
+
+Paul adlı kafe
+{"intent":"search","categories":["cafe"],"attributes":[],"radius_m":null,"open_now":false,"name_query":"Paul"}
 
 what is the capital of France
 {"intent":"unsupported","categories":[],"attributes":[],"radius_m":null,"open_now":false,"name_query":null}

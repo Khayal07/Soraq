@@ -6,24 +6,24 @@ A query without a valid answer counts as wrong in every field.
 
 ## Results
 
-| | fallback | gpt-5.4-nano |
-|---|---:|---:|
-| **Overall exact match** | 69% (34/49) | 86% (42/49) |
-| Exact match, seed cases | 81% (17/21) | 95% (20/21) |
-| Exact match, generated cases | 61% (17/28) | 79% (22/28) |
-| Intent | 88% (43/49) | 98% (48/49) |
-| Categories, exact set | 94% (46/49) | 94% (46/49) |
-| Radius, within ±20% | 98% (48/49) | 98% (48/49) |
-| Open now | 98% (48/49) | 98% (48/49) |
-| Name | 90% (44/49) | 98% (48/49) |
-| Attributes (not scored) | 80% (39/49) | 100% (49/49) |
-| Latency p50 | < 1 ms | 1275 ms |
-| Latency p95 | < 1 ms | 1689 ms |
-| Tokens, input / output | - | 63088 / 1777 |
-| API calls (refused with 429) | - | 49 (0) |
-| Cases answered | 49 | 49 |
-| Date | 2026-12-16 | 2026-12-16 |
-| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema |
+| | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 98bba968 |
+|---|---:|---:|---:|
+| **Overall exact match** | 69% (34/49) | 94% (46/49) | 86% (42/49) |
+| Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) |
+| Exact match, generated cases | 61% (17/28) | 89% (25/28) | 79% (22/28) |
+| Intent | 88% (43/49) | 100% (49/49) | 98% (48/49) |
+| Categories, exact set | 94% (46/49) | 100% (49/49) | 94% (46/49) |
+| Radius, within ±20% | 98% (48/49) | 96% (47/49) | 98% (48/49) |
+| Open now | 98% (48/49) | 100% (49/49) | 98% (48/49) |
+| Name | 90% (44/49) | 98% (48/49) | 98% (48/49) |
+| Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) |
+| Latency p50 | < 1 ms | 1210 ms | 1275 ms |
+| Latency p95 | < 1 ms | 1940 ms | 1689 ms |
+| Tokens, input / output | - | 70781 / 1768 | 63088 / 1777 |
+| API calls (refused with 429) | - | 49 (0) | 49 (0) |
+| Cases answered | 49 | 49 | 49 |
+| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 |
+| Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
 
 ## Failed cases: fallback
 
@@ -46,6 +46,14 @@ A query without a valid answer counts as wrong in every field.
 | mənə zarafat danış | intent: unsupported | intent: search | az, off-topic (generated) |
 
 ## Failed cases: gpt-5.4-nano
+
+| Query | Expected | Got | Note |
+|---|---|---|---|
+| Entree coffee shop | name_query: Entree | name_query: None | en, brand and type (generated) |
+| yarım saat piyada məsafədə restoran | radius_m: 2400 | radius_m: 400 | az, walking time in words: half an hour (generated) |
+| bar 15 km radiusda | radius_m: 10000 | radius_m: 1500 | az, distance above the maximum (generated) |
+
+## Failed cases: gpt-5.4-nano, earlier prompt 98bba968
 
 | Query | Expected | Got | Note |
 |---|---|---|---|
