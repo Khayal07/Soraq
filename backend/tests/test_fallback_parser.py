@@ -22,6 +22,12 @@ def categories(query: str) -> set[str]:
         ("coffee shop with wifi", {"coffee_shop"}),
         ("kofe içmək istəyirəm", {"coffee_shop"}),
         ("кофейня рядом", {"coffee_shop"}),
+        ("qəhvəxana axtarıram", {"coffee_shop"}),
+        ("qehvexana", {"coffee_shop"}),
+        ("qəhvə içməyə yer", {"coffee_shop"}),
+        ("kofexana", {"coffee_shop"}),
+        ("наргиле рядом", {"hookah_lounge"}),
+        ("где покурить наргилу", {"hookah_lounge"}),
         ("open now cafe", {"cafe"}),
         ("yaxın kafelər", {"cafe"}),
         ("уютное кафе", {"cafe"}),
@@ -65,6 +71,7 @@ def test_smoking_hookah_also_sets_the_attribute() -> None:
         "Nargilə dairəsi",  # a location
         "barədə məlumat",  # "about", not a bar
         "чайка",  # a seagull
+        "qəhvəyi divan",  # brown, not coffee
         "Lavazza harda?",
     ],
 )
@@ -135,6 +142,7 @@ def test_radius(query: str, expected: int | None) -> None:
         "что открыто",
         "ищу открытое сейчас кафе",
         "open now cafe",
+        "shisha place open right now",
     ],
 )
 def test_open_now(query: str) -> None:

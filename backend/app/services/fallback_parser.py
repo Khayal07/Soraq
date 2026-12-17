@@ -21,13 +21,17 @@ DRIVING_M_PER_MINUTE = 400
 
 # All patterns run against normalize()d queries: lowercase, with plain Latin letters.
 _TEA = re.compile(rf"{CHAYXANA_NAME.pattern}|{TEA_WORD.pattern}|\btea\b")
+# Words for queries only, so that the import keeps classifying names as before.
+# "qəhvəyi" is the color brown.
+_COFFEE = re.compile(rf"{COFFEE_NAME.pattern}|qehve(?!yi)")
+_HOOKAH = re.compile(rf"{HOOKAH_NAME.pattern}|наргил")
 _TOBACCO = re.compile(r"tutun|siqaret|sigaret|cigarette|tobacco|\bvape|сигарет|табак|вейп")
 _BUY_OR_SELL = re.compile(
     r"\bsat(?:il|is|an|ir)|\bal(?:maq|im|aq|a)\b|magaza|dukan"
     r"|купить|куплю|прода|магазин|\bbuy\b|\bsell|\bsold\b|hookah (?:shop|store)"
 )
 _OTHER_CATEGORIES = {
-    Category.COFFEE_SHOP: COFFEE_NAME,
+    Category.COFFEE_SHOP: _COFFEE,
     Category.CAFE: re.compile(r"\bkafe|\bcafe|кафе"),
     Category.RESTAURANT: re.compile(r"restoran|restaurant|ресторан"),
     Category.FAST_FOOD: re.compile(r"fast ?food|fastfud|фаст ?фуд|\bdoner|burger|бургер|шаурм"),
@@ -54,7 +58,7 @@ _DRIVING = re.compile(r"\bmasin|\bavtomobil|на машин|на авто|\bby c
 _OPEN_NOW = re.compile(
     r"\bindi\b.*\baciq(?! hava)|\baciq(?! hava)\w*\b.*\bindi\b|\bhazirda aciq(?! hava)|\baciqdir"
     r"|\bоткрыт[аоы]?\b|\bоткрыт\w* сейчас\b|\bсейчас открыт|\bсейчас работа|\bработа\w+ сейчас\b"
-    r"|\bopen now\b|\bnow open\b"
+    r"|\bopen (?:right )?now\b|\bnow open\b"
 )
 
 
@@ -74,7 +78,7 @@ def _find_categories(text: str) -> tuple[Category, ...]:
     found = []
     if _TEA.search(text):
         found.append(Category.CHAYXANA)
-    hookah = HOOKAH_NAME.search(text) is not None
+    hookah = _HOOKAH.search(text) is not None
     buying_hookah = hookah and _BUY_OR_SELL.search(text) is not None
     if hookah and not buying_hookah:
         found.append(Category.HOOKAH_LOUNGE)
