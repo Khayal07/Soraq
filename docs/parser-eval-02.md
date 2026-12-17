@@ -1,8 +1,13 @@
 # Query parser evaluation
 
-49 labeled queries: 21 seed, 28 generated (`eval/parser_cases.jsonl`).
+59 labeled queries: 21 seed, 28 generated, 10 holdout (`eval/parser_cases.jsonl`).
 An exact match needs the right intent, categories, radius, open now and name.
 A query without a valid answer counts as wrong in every field.
+
+The holdout cases were written by a real user and are a test set: the prompt, examples,
+rules and code are never changed to make one pass. They count only in their own row and
+their own lists of failed cases. Every other quality row covers the seed and generated
+cases. A run without answers for the holdout cases shows `-` there.
 
 ## Reading the results
 
@@ -20,6 +25,9 @@ A query without a valid answer counts as wrong in every field.
 - **One or two borderline queries change with almost any edit of the prompt.** Differences that small between two
   prompts say little.
 - **The generated cases have not been reviewed by a person yet.** The seed cases were written by hand.
+- **The 10 holdout cases were added after the last prompt change**, so no prompt or rule was tuned on them.
+  Ten queries are too few for a precise number. gpt-5.4-nano answered them on 2026-12-17 with `--resume`: the
+  same prompt and settings, and its other 49 answers are the ones from 2026-12-16 shown in the Date row.
 - **One failure was not the model's fault.** With `maximum: 10000` in the JSON schema, "15 km" came back as
   1500: strict mode doesn't let the model write 15000, so it stops one digit earlier. The limit is now applied
   in code. This raised prompt 19d59650 from 46 to 47 correct answers.
@@ -34,9 +42,10 @@ A query without a valid answer counts as wrong in every field.
 
 | | fallback | gpt-5.4-nano | gpt-5.4-nano, earlier prompt 19d59650 | gpt-5.4-nano, earlier prompt 98bba968 | nvidia/nemotron-3.5-super-vl:free, earlier prompt 19d59650 |
 |---|---:|---:|---:|---:|---:|
-| **Overall exact match** | 69% (34/49) | 94% (46/49) | 96% (47/49) | 86% (42/49) | 69% (34/49) |
+| **Exact match, seed + generated** | 69% (34/49) | 94% (46/49) | 96% (47/49) | 86% (42/49) | 69% (34/49) |
 | Exact match, seed cases | 81% (17/21) | 95% (20/21) | 100% (21/21) | 95% (20/21) | 76% (16/21) |
 | Exact match, generated cases | 61% (17/28) | 93% (26/28) | 93% (26/28) | 79% (22/28) | 64% (18/28) |
+| **Exact match, holdout cases** | 80% (8/10) | 80% (8/10) | - | - | - |
 | Intent | 88% (43/49) | 100% (49/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) |
 | Categories, exact set | 94% (46/49) | 100% (49/49) | 100% (49/49) | 94% (46/49) | 69% (34/49) |
 | Radius, within ±20% | 98% (48/49) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
@@ -44,12 +53,12 @@ A query without a valid answer counts as wrong in every field.
 | Name | 90% (44/49) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) |
 | Attributes (not scored) | 80% (39/49) | 100% (49/49) | 100% (49/49) | 100% (49/49) | 69% (34/49) |
 | Latency p50, valid answers only | < 1 ms | 1235 ms | 1174 ms | 1275 ms | 1008 ms |
-| Latency p95, valid answers only | < 1 ms | 1807 ms | 1601 ms | 1689 ms | 3564 ms |
-| Tokens, input / output | - | 72496 / 1768 | 70781 / 1768 | 63088 / 1777 | 44588 / 1306 |
-| API calls (refused with 429) | - | 49 (0) | 49 (0) | 49 (0) | 49 (0) |
-| Cases run | 49 | 49 | 49 | 49 | 49 |
+| Latency p95, valid answers only | < 1 ms | 1864 ms | 1601 ms | 1689 ms | 3564 ms |
+| Tokens, input / output | - | 87373 / 2138 | 70781 / 1768 | 63088 / 1777 | 44588 / 1306 |
+| API calls (refused with 429) | - | 59 (0) | 49 (0) | 49 (0) | 49 (0) |
+| Cases run | 59 | 59 | 49 | 49 | 49 |
 | Without a valid answer | 0 | 0 | 0 | 0 | 15 |
-| Date | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 |
+| Date | 2026-12-17 | 2026-12-16 | 2026-12-16 | 2026-12-16 | 2026-12-16 |
 | Settings | - | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema | reasoning_effort=none, temperature=0.0, json_mode=schema |
 
 ## Failed cases: fallback
@@ -118,3 +127,17 @@ A query without a valid answer counts as wrong in every field.
 | indi açıq bar | intent: search, categories: bar, radius_m: None, open_now: True, name_query: None | no answer: the LLM request timed out | az, open now (generated) |
 | vape shop nearby | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | en (generated) |
 | siqaret almaq lazimdir | intent: search, categories: tobacco_shop, radius_m: None, open_now: False, name_query: None | no answer: the LLM request timed out | az, no special letters (generated) |
+
+## Failed holdout cases: fallback
+
+| Query | Expected | Got | Note |
+|---|---|---|---|
+| sevgilimle harda otura bilerik? yemek ve cay | categories: restaurant, cafe | categories: chayxana | az, occasion: date (holdout) |
+| yaxinlarda napaleon tortu veren yer var? | categories: cafe | categories: none | az, specific dish (holdout) |
+
+## Failed holdout cases: gpt-5.4-nano
+
+| Query | Expected | Got | Note |
+|---|---|---|---|
+| sevgilimle harda otura bilerik? yemek ve cay | categories: restaurant, cafe | categories: restaurant, chayxana | az, occasion: date (holdout) |
+| yaxinlarda napaleon tortu veren yer var? | categories: cafe | categories: cafe, restaurant | az, specific dish (holdout) |

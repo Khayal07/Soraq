@@ -6,7 +6,7 @@ Type a request in Azerbaijani, Russian, English or a mix of them, and get matchi
 distance. An LLM turns the request into structured filters. If it fails, a rule-based parser takes over.
 
 - [Data report](docs/data-report-01.md): what OpenStreetMap knows about Baku
-- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 49 test queries
+- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 49 test queries, plus 10 holdout queries from a real user
 
 ## Setup
 

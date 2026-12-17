@@ -8,7 +8,7 @@
   "json_mode": "schema"
  },
  "date": "2026-12-16",
- "api_calls": 49,
+ "api_calls": 59,
  "refused_calls": 0,
  "complete": true,
  "stopped": null,
@@ -853,6 +853,181 @@
    "latency_ms": 903.4360999976343,
    "input_tokens": 1478,
    "output_tokens": 32
+  },
+  {
+   "query": "yaxinlarda harda qelyan cekmeye yer var?",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "hookah_lounge"
+    ],
+    "attributes": [
+     "hookah"
+    ],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 3316.4683999998488,
+   "input_tokens": 1486,
+   "output_tokens": 40
+  },
+  {
+   "query": "harda sakit bir yer var buralarda?",
+   "got": {
+    "intent": "search",
+    "categories": [],
+    "attributes": [
+     "quiet"
+    ],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 1384.6760999999788,
+   "input_tokens": 1482,
+   "output_tokens": 34
+  },
+  {
+   "query": "sevgilimle harda otura bilerik? yemek ve cay",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "restaurant",
+     "chayxana"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 1568.6376000001019,
+   "input_tokens": 1486,
+   "output_tokens": 39
+  },
+  {
+   "query": "4 neferik, domino + cay + qelyan harda var yaxinliqda?",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "chayxana",
+     "hookah_lounge"
+    ],
+    "attributes": [
+     "hookah"
+    ],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 1048.2362999998713,
+   "input_tokens": 1492,
+   "output_tokens": 45
+  },
+  {
+   "query": "ders yazmaq isteyirem hara gedim? kofe ice ice yazim",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "coffee_shop"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 931.3309000001482,
+   "input_tokens": 1489,
+   "output_tokens": 35
+  },
+  {
+   "query": "qrupla oturmaga yer axtaririq, genis bir yer olsun, 10 neferik",
+   "got": {
+    "intent": "search",
+    "categories": [],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 923.3998000001975,
+   "input_tokens": 1496,
+   "output_tokens": 32
+  },
+  {
+   "query": "4 nefer ucun semimi bir mekan denen",
+   "got": {
+    "intent": "search",
+    "categories": [],
+    "attributes": [
+     "family_friendly"
+    ],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 1313.1998999999723,
+   "input_tokens": 1482,
+   "output_tokens": 36
+  },
+  {
+   "query": "qizlarla harda oturub kofe ice bilerik? aestetic yer olsun post paylasaciyiq",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "coffee_shop"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 833.3775999999489,
+   "input_tokens": 1496,
+   "output_tokens": 35
+  },
+  {
+   "query": "harda cay ice ice sahmat oynamaq olar?",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "chayxana"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 942.7199000001565,
+   "input_tokens": 1483,
+   "output_tokens": 37
+  },
+  {
+   "query": "yaxinlarda napaleon tortu veren yer var?",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "cafe",
+     "restaurant"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 1574.8270999999932,
+   "input_tokens": 1485,
+   "output_tokens": 37
   }
  ]
 }

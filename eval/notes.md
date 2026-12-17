@@ -14,6 +14,9 @@
 - **One or two borderline queries change with almost any edit of the prompt.** Differences that small between two
   prompts say little.
 - **The generated cases have not been reviewed by a person yet.** The seed cases were written by hand.
+- **The 10 holdout cases were added after the last prompt change**, so no prompt or rule was tuned on them.
+  Ten queries are too few for a precise number. gpt-5.4-nano answered them on 2026-12-17 with `--resume`: the
+  same prompt and settings, and its other 49 answers are the ones from 2026-12-16 shown in the Date row.
 - **One failure was not the model's fault.** With `maximum: 10000` in the JSON schema, "15 km" came back as
   1500: strict mode doesn't let the model write 15000, so it stops one digit earlier. The limit is now applied
   in code. This raised prompt 19d59650 from 46 to 47 correct answers.
