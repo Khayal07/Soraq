@@ -2,11 +2,15 @@
 
 Natural-language search for nearby places in Baku. Work in progress.
 
-Type a request in Azerbaijani, Russian, English or a mix of them, and get matching places sorted by
-distance. An LLM turns the request into structured filters. If it fails, a rule-based parser takes over.
+Type a request in Azerbaijani, Russian, English or a mix of them, and get matching places, ranked by how well
+they match and how close they are. An LLM turns the request into structured filters. If it fails, a rule-based
+parser takes over.
 
 - [Data report](docs/data-report-01.md): what OpenStreetMap knows about Baku
-- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 49 test queries, plus 10 holdout queries from a real user
+- [Attribute report](docs/data-report-03.md): which places are known to have Wi-Fi, outdoor seating, desserts or
+  late hours, and how many opening hours can be read
+- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 64 test queries, plus 10
+  holdout queries from a real user
 
 ## Setup
 
@@ -72,11 +76,15 @@ download may take a few tries; the script waits and retries on its own.
 The import never deletes rows. Places that were removed from OpenStreetMap, or that came from an earlier
 `--area bbox` run, stay in the table.
 
+After pulling new changes, run both commands again: a new migration may add columns, and the import fills them
+from the cache without downloading anything.
+
 | Option | Effect |
 |---|---|
 | `--refresh` | Download again instead of using the cache |
 | `--area bbox` | Use an approximate rectangle instead of the 12 raions of Baku |
 | `--report PATH` | Also save the report to a file, replacing it. `docs/data-report-01.md` has hand-written notes, so use another path |
+| `--attribute-report PATH` | Save the attribute report to a file, replacing it. `docs/data-report-03.md` has hand-written notes too |
 
 **4. Connect an LLM** (optional)
 
@@ -127,10 +135,37 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 |---|---|
 | `filters` | What the parser understood |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
-| `applied` | The filters used for this search: categories, radius (1000 m unless the request says otherwise) and name |
-| `not_applied` | Understood but not used yet: `open_now`, `attributes` |
-| `results` | Places, closest first, in the same form as in `/api/places/nearby` |
+| `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking |
+| `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
+| `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score` and `match_reasons` |
 | `message` | Set when the request is not a search for a place. `results` is empty then |
+
+### How results are ranked
+
+Every place within the radius gets a score, the sum of these points:
+
+- **Distance:** up to 1 point. A place at the search point gets 1, a place at the edge of the radius gets 0.
+- **Attributes that were asked for:** Wi-Fi, outdoor seating, desserts and late night (open after midnight) come
+  from OpenStreetMap tags. A place known to have the attribute gets 2 points, a place known not to have it loses
+  2, and a place nobody knows about gets nothing. Other attributes, such as "quiet", have no data yet and change
+  nothing.
+- **Open now, if asked for:** an open place gets 2 points, a place with unknown hours gets nothing, and closed
+  places are left out.
+
+One match is worth more than any difference in distance. So a place that matches more of the request comes
+first, and among places that match equally, the closer one wins. Places with the same score are ordered by
+distance, then by id.
+
+`match_reasons` lists what earned or cost points, then the distance: `["wifi", "open", "450 m"]`, or
+`["no wifi", "50 m"]`.
+
+**Open status.** Every result has `open_status`: `open`, `closed` or `unknown`, read from the `opening_hours`
+tag in Baku time. Only 16% of places have that tag. A missing or unreadable one gives `unknown`, never `closed`.
+
+**A wider radius.** If the request names no distance and fewer than 3 places are found within 1 km, the search
+tries 3 km, then 10 km. A search for a name, such as "KFC", widens only when nothing is found. A distance given
+in the request is never exceeded. `applied.radius_expanded` says whether the radius grew, and
+`applied.radius_m` gives the radius used.
 
 ### Places near a point
 
