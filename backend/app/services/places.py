@@ -38,18 +38,19 @@ def find_nearby(
     lat: float,
     lng: float,
     radius_m: int,
-    limit: int,
+    limit: int | None,
     categories: Collection[Category] = (),
     name_query: str | None = None,
 ) -> Sequence[Row[Any]]:
-    """Places within the radius, closest first, each with its `distance_m`.
+    """Places within the radius, closest first, each with its `distance_m` and `attributes`.
 
-    No categories means any category. `name_query` matches any part of any name field.
+    No limit means all of them. No categories means any category. `name_query` matches any part
+    of any name field.
     """
     origin = cast(func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326), Geography)
     distance = func.ST_Distance(Place.geom, origin).label("distance_m")
     query = (
-        select(*_SUMMARY_COLUMNS, distance)
+        select(*_SUMMARY_COLUMNS, Place.attributes, distance)
         .where(func.ST_DWithin(Place.geom, origin, radius_m))
         .order_by(distance, Place.id)
         .limit(limit)

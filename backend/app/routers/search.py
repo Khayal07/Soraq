@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -7,13 +8,12 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.db import SessionDep
-from app.schemas import AppliedFilters, SearchRequest, SearchResponse
-from app.services.places import find_nearby
+from app.schemas import AppliedFilters, NotApplied, SearchRequest, SearchResponse
 from app.services.query_parser import QueryParser, create_llm_client
+from app.services.search import run_search
 
 router = APIRouter(prefix="/api")
 
-DEFAULT_RADIUS_M = 1000
 UNSUPPORTED_MESSAGE = (
     "I can only search for places to eat, drink and smoke in Baku. "
     'Try something like "quiet çayxana nearby".'
@@ -26,11 +26,17 @@ def get_query_parser() -> QueryParser:
     return QueryParser(create_llm_client(get_settings(), httpx2.AsyncClient()))
 
 
+def get_now() -> datetime:
+    """The time that decides what is open. Tests replace it."""
+    return datetime.now(UTC)
+
+
 @router.post("/search", response_model=SearchResponse)
 async def search(
     request: SearchRequest,
     session: SessionDep,
     parser: Annotated[QueryParser, Depends(get_query_parser)],
+    now: Annotated[datetime, Depends(get_now)],
 ) -> dict[str, Any]:
     parsed = await parser.parse(request.query)
     filters = parsed.filters
@@ -39,25 +45,24 @@ async def search(
         nothing = {"applied": None, "not_applied": [], "results": []}
         return response | nothing | {"message": UNSUPPORTED_MESSAGE}
 
+    outcome = await run_in_threadpool(
+        run_search, session, filters, request.lat, request.lng, request.limit, now
+    )
     applied = AppliedFilters(
         categories=filters.categories,
-        radius_m=filters.radius_m or DEFAULT_RADIUS_M,
+        radius_m=outcome.radius_m,
+        radius_expanded=outcome.radius_expanded,
         name_query=filters.name_query,
+        open_now=filters.open_now,
+        attributes=outcome.applied_attributes,
     )
-    results = await run_in_threadpool(
-        find_nearby,
-        session,
-        request.lat,
-        request.lng,
-        applied.radius_m,
-        request.limit,
-        applied.categories,
-        applied.name_query,
-    )
-    requested = {"open_now": filters.open_now, "attributes": bool(filters.attributes)}
+    not_applied = [
+        NotApplied(attribute=attribute, reason="no data yet")
+        for attribute in outcome.attributes_without_data
+    ]
     return response | {
         "applied": applied,
-        "not_applied": [name for name, is_requested in requested.items() if is_requested],
+        "not_applied": not_applied,
         "message": None,
-        "results": results,
+        "results": outcome.results,
     }

@@ -3,7 +3,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.services.categories import Category
-from app.services.filters import SearchFilters, clean_text
+from app.services.filters import Attribute, SearchFilters, clean_text
+from app.services.opening_hours import OpenStatus
 from app.services.query_parser import ParserName
 
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
@@ -49,10 +50,25 @@ class SearchRequest(BaseModel):
     limit: Limit = 20
 
 
+class SearchResult(NearbyPlace):
+    open_status: OpenStatus
+    attributes: dict[Attribute, bool]  # known values only
+    score: float
+    match_reasons: list[str]
+
+
 class AppliedFilters(BaseModel):
     categories: tuple[Category, ...]
-    radius_m: int
+    radius_m: int  # the radius actually used
+    radius_expanded: bool
     name_query: str | None
+    open_now: bool
+    attributes: tuple[Attribute, ...]
+
+
+class NotApplied(BaseModel):
+    attribute: Attribute
+    reason: Literal["no data yet"]
 
 
 class SearchResponse(BaseModel):
@@ -60,6 +76,6 @@ class SearchResponse(BaseModel):
     filters: SearchFilters
     parser: ParserName
     applied: AppliedFilters | None  # null if the request is unsupported and no search was made
-    not_applied: list[Literal["open_now", "attributes"]]
+    not_applied: list[NotApplied]
     message: str | None
-    results: list[NearbyPlace]
+    results: list[SearchResult]

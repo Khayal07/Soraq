@@ -64,8 +64,10 @@ def test_response() -> None:
     body = search("  yaxında   sakit çayxana ")
 
     nearby = client.get(
-        "/api/places/nearby", params={"lat": LAT, "lng": LNG, "category": "chayxana"}
+        "/api/places/nearby",
+        params={"lat": LAT, "lng": LNG, "category": "chayxana", "radius_m": 10_000},
     )
+    results = body.pop("results")
     assert body == {
         "query": "yaxında sakit çayxana",
         "filters": {
@@ -77,18 +79,31 @@ def test_response() -> None:
             "name_query": None,
         },
         "parser": "llm",
-        "applied": {"categories": ["chayxana"], "radius_m": 1000, "name_query": None},
-        "not_applied": ["attributes"],
+        # Only one çayxana within 1 km, so the radius grew to 3 km and then to 10 km.
+        "applied": {
+            "categories": ["chayxana"],
+            "radius_m": 10_000,
+            "radius_expanded": True,
+            "name_query": None,
+            "open_now": False,
+            "attributes": [],
+        },
+        "not_applied": [{"attribute": "quiet", "reason": "no data yet"}],
         "message": None,
-        "results": nearby.json(),
     }
-    assert names(body) == ["Çay Evi"]
+    added = ("open_status", "attributes", "score", "match_reasons")
+    assert [{k: v for k, v in item.items() if k not in added} for item in results] == nearby.json()
+    first = results[0]
+    assert (first["name"], first["open_status"], first["attributes"]) == ("Çay Evi", "open", {})
+    assert first["score"] == pytest.approx(0.95, abs=0.001)
+    assert first["match_reasons"] == ["500 m"]
+    assert [item["open_status"] for item in results] == ["open", "unknown"]
 
 
 def test_several_categories_are_sorted_by_distance() -> None:
     use_llm(categories=["chayxana", "cafe"])
 
-    assert names(search()) == ["Near Kafe", "Çay Evi"]
+    assert names(search()) == ["Near Kafe", "Çay Evi", "Far Çay Evi"]
 
 
 def test_no_category_means_any() -> None:
@@ -143,15 +158,17 @@ def test_name_and_category_are_combined() -> None:
     ("changes", "expected"),
     [
         ({}, []),
-        ({"open_now": True}, ["open_now"]),
-        ({"attributes": ["wifi"]}, ["attributes"]),
-        ({"open_now": True, "attributes": ["wifi"]}, ["open_now", "attributes"]),
+        ({"open_now": True}, []),
+        ({"attributes": ["wifi", "late_night"]}, []),
+        ({"attributes": ["quiet", "wifi", "cheap"]}, ["quiet", "cheap"]),
     ],
 )
 def test_not_applied(changes: dict[str, Any], expected: list[str]) -> None:
     use_llm(**changes)
 
-    assert search()["not_applied"] == expected
+    not_applied = search()["not_applied"]
+    assert [item["attribute"] for item in not_applied] == expected
+    assert all(item["reason"] == "no data yet" for item in not_applied)
 
 
 def test_unsupported_request() -> None:
@@ -176,7 +193,7 @@ def test_works_without_an_llm_key() -> None:
     body = search("yaxında çayxana")
 
     assert body["parser"] == "fallback"
-    assert names(body) == ["Çay Evi"]
+    assert names(body) == ["Çay Evi", "Far Çay Evi"]
 
 
 @pytest.mark.parametrize(
