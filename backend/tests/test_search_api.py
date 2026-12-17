@@ -148,10 +148,12 @@ def test_name_query(name_query: str, expected: list[str]) -> None:
     assert names(search()) == expected
 
 
-def test_name_and_category_are_combined() -> None:
+def test_a_name_search_ignores_the_category() -> None:
     use_llm(name_query="lavazza", categories=["bar"])
+    body = search()
 
-    assert names(search()) == []
+    assert names(body) == ["Lavazza İçərişəhər"]
+    assert body["applied"]["categories"] == []
 
 
 @pytest.mark.parametrize(
@@ -161,6 +163,8 @@ def test_name_and_category_are_combined() -> None:
         ({"open_now": True}, []),
         ({"attributes": ["wifi", "late_night"]}, []),
         ({"attributes": ["quiet", "wifi", "cheap"]}, ["quiet", "cheap"]),
+        ({"categories": ["hookah_lounge"]}, []),  # the category covers "hookah"
+        ({"categories": ["tobacco_shop"], "attributes": ["hookah"]}, ["hookah"]),
     ],
 )
 def test_not_applied(changes: dict[str, Any], expected: list[str]) -> None:

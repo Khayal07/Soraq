@@ -135,8 +135,8 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 |---|---|
 | `filters` | What the parser understood |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
-| `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking |
-| `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
+| `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
+| `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place. `hookah` is left out when the hookah lounge category is applied, because the category covers it |
 | `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score` and `match_reasons` |
 | `message` | Set when the request is not a search for a place. `results` is empty then |
 

@@ -50,6 +50,7 @@ def seeded(session: Session) -> None:
             place(15, "Far Hookah", "hookah_lounge", 2500),
             # A brand with one branch, 2 km away
             place(16, "Lavazza Port Baku", "cafe", 2000),
+            place(17, "Şah Plov", "restaurant", 350),
         ]
     )
     session.commit()
@@ -117,7 +118,7 @@ def test_every_result_has_a_status_a_score_and_reasons() -> None:
     use_llm(radius_m=10_000)
     body = search("yaxında nə var")
 
-    assert len(body["results"]) == 16
+    assert len(body["results"]) == 17
     for item in body["results"]:
         assert item["open_status"] in ("open", "closed", "unknown")
         assert isinstance(item["score"], float)
@@ -165,6 +166,45 @@ def test_a_stated_radius_is_never_exceeded() -> None:
 
     assert names(body) == ["Çay Bir"]
     assert applied_radius(body) == (1000, False)
+
+
+# --- names and categories ---
+
+
+@pytest.mark.parametrize(
+    ("categories", "name_query", "expected", "radius"),
+    [
+        (["fast_food"], "Şah Plov", ["Şah Plov"], (1000, False)),  # a wrong category
+        (["restaurant"], "Şah Plov", ["Şah Plov"], (1000, False)),
+        (["bar"], "Lavazza", ["Lavazza Port Baku"], (3000, True)),
+    ],
+)
+def test_a_category_never_hides_a_named_place(
+    categories: list[str], name_query: str, expected: list[str], radius: tuple[int, bool]
+) -> None:
+    use_llm(categories=categories, name_query=name_query)
+    body = search(f"{name_query} hardadır")
+
+    assert names(body) == expected
+    assert body["applied"]["categories"] == []
+    assert applied_radius(body) == radius
+
+
+def test_the_hookah_lounge_category_covers_the_hookah_attribute() -> None:
+    use_llm(categories=["hookah_lounge"], attributes=["hookah", "quiet"])
+    body = search("sakit qəlyanxana")
+
+    assert body["applied"]["categories"] == ["hookah_lounge"]
+    assert body["not_applied"] == [{"attribute": "quiet", "reason": "no data yet"}]
+
+
+def test_hookah_is_not_applied_when_the_category_is_not() -> None:
+    # A name search drops the category, so nothing applies "hookah" any more.
+    use_llm(categories=["hookah_lounge"], attributes=["hookah"], name_query="Open Hookah")
+    body = search("Open Hookah")
+
+    assert names(body) == ["Open Hookah"]
+    assert body["not_applied"] == [{"attribute": "hookah", "reason": "no data yet"}]
 
 
 @pytest.mark.parametrize(

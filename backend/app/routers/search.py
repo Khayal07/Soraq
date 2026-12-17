@@ -49,7 +49,7 @@ async def search(
         run_search, session, filters, request.lat, request.lng, request.limit, now
     )
     applied = AppliedFilters(
-        categories=filters.categories,
+        categories=outcome.categories,
         radius_m=outcome.radius_m,
         radius_expanded=outcome.radius_expanded,
         name_query=filters.name_query,
