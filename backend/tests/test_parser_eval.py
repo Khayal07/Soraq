@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,12 @@ from eval.scoring import EvalCase, load_cases, score
 from tests.fake_llm import FakeLlm, Reply, answer
 
 CASES = load_cases()
+DEV_CASES = [item for item in CASES if item.source != "holdout"]
+# Words that only the holdout queries use (normalized). The prompt and the dev cases must not
+# teach the parser the test set.
+HOLDOUT_ONLY_WORDS = re.compile(
+    r"\b(?:domino|sahmat|napoleon|napaleon|semimi|aesthetic|aestetic|sevgili|ders|qrup|neferik)"
+)
 
 
 def filters(**changes: Any) -> SearchFilters:  # noqa: ANN401
@@ -32,8 +39,8 @@ def case(query: str, source: str = "seed", **expected: Any) -> EvalCase:  # noqa
 def test_cases_cover_what_they_should() -> None:
     assert sum(item.source == "seed" for item in CASES) == 21
     assert sum(item.source == "holdout" for item in CASES) == 10
-    dev_cases = [item for item in CASES if item.source != "holdout"]
-    assert 40 <= len(dev_cases) <= 50  # 50 answers a day is the limit of free models
+    # Free models allow about 50 answers a day: run them over two days with --resume.
+    assert 40 <= len(DEV_CASES) <= 70
     assert len({normalize(item.query) for item in CASES}) == len(CASES)
     assert {category for item in CASES for category in item.expected.categories} == set(Category)
     assert sum(item.expected.intent == "unsupported" for item in CASES) >= 5
@@ -45,6 +52,14 @@ def test_prompt_examples_are_not_eval_cases() -> None:
 
     assert len(examples) >= 5
     assert examples.isdisjoint(normalize(item.query) for item in CASES)
+
+
+def test_prompt_and_dev_cases_avoid_holdout_words() -> None:
+    assert HOLDOUT_ONLY_WORDS.search(normalize(SYSTEM_PROMPT)) is None
+    leaks = [item.query for item in DEV_CASES if HOLDOUT_ONLY_WORDS.search(normalize(item.query))]
+    assert leaks == []
+    holdout = [normalize(item.query) for item in CASES if item.source == "holdout"]
+    assert sum(HOLDOUT_ONLY_WORDS.search(query) is not None for query in holdout) >= 5
 
 
 def test_prompt_example_answers_are_valid() -> None:
