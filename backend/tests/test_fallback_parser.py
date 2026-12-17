@@ -112,7 +112,7 @@ def test_near_misses_give_no_category(query: str) -> None:
         ("kafe, saat 10-da açıq", None),
         ("кафе открыто сейчас", None),
         ("yarım saat piyada", 2400),
-        ("yarim saat", 2400),
+        ("yarim saat mesafede kafe", 2400),
         ("полчаса пешком", 2400),
         ("в получасе ходьбы", 2400),
         ("half an hour walk", 2400),
@@ -126,6 +126,13 @@ def test_near_misses_give_no_category(query: str) -> None:
         ("15 minutes by car", 6000),
         ("20 min drive", 8000),
         ("yarım saat maşınla", 10_000),  # 12 km, kept within the allowed range
+        # Hours without a word for travel are a time of day or a length of stay
+        ("24 часа кафе", None),
+        ("кафе работает 24 часа", None),
+        ("бар в 2 часа ночи", None),
+        ("bar открыт до 2 часов", None),
+        ("çay içmək üçün kafe, 2 saat oturmaq", None),
+        ("yarım saat", None),
     ],
 )
 def test_radius(query: str, expected: int | None) -> None:

@@ -50,8 +50,11 @@ _MINUTES = re.compile(r"(?<!\d)(\d{1,3})[\s-]*(?:deqiqe|deq\b|минут|мин\
 # "24 saat" and "24 часа" mean open around the clock, not a distance.
 _HOURS = re.compile(r"(?<!\d)(?!24\b)(\d{1,2})[\s-]*(?:saat|час|hours?\b)")
 _HALF_AN_HOUR = re.compile(r"\byarim saat|полчаса|\bполучас|\bhalf an hour|\bhalf hour")
-_AN_HOUR = re.compile(r"\bbir saat|\b(?:an|one) hour|\bчас(?:а|е|ом)?\b")
+_AN_HOUR = re.compile(r"\bbir saat|\b(?:an|one) hour|(?<!\d\s)\bчас(?:а|е|ом)?\b")
 _DRIVING = re.compile(r"\bmasin|\bavtomobil|на машин|на авто|\bby car\b|\bdriv")
+# Hours count as a distance only next to one of these words or a word for driving. Otherwise
+# "2 часа ночи" (2 at night) or "2 saat oturmaq" (to sit for 2 hours) would become a radius.
+_TRAVEL = re.compile(r"\bpiyada|\bmesafe|пешк|ходьб|расстояни|\bwalk|\bon foot\b|\baway\b")
 
 # "aciq hava" is the open air, and "открытая" / "открытой" describe terraces,
 # so those forms count only together with a word for "now".
@@ -105,6 +108,8 @@ def _find_radius(text: str) -> int | None:
 def _find_minutes(text: str) -> int | None:
     if match := _MINUTES.search(text):
         return int(match[1])
+    if not (_TRAVEL.search(text) or _DRIVING.search(text)):
+        return None
     if match := _HOURS.search(text):
         return int(match[1]) * 60
     if _HALF_AN_HOUR.search(text):
