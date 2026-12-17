@@ -23,6 +23,10 @@ class Attribute(StrEnum):
     CHEAP = "cheap"
     FAMILY_FRIENDLY = "family_friendly"
     HOOKAH = "hookah"
+    STUDY_FRIENDLY = "study_friendly"
+    GROUP_FRIENDLY = "group_friendly"
+    BOARD_GAMES = "board_games"
+    DESSERTS = "desserts"
 
 
 def clean_text(text: str) -> str:

@@ -22,7 +22,21 @@ Always give all six fields.
 
 If several types are asked for, list all of them. If the person asks what is around without naming a type, the intent is still "search", with [].
 
-**attributes**: only from this list, and only those that were asked for: "quiet", "wifi", "outdoor_seating", "shows_football", "late_night", "cheap", "family_friendly", "hookah".
+**attributes**: only from this list, and only those that were asked for.
+- "quiet": a quiet, calm place
+- "wifi": Wi-Fi or internet
+- "outdoor_seating": sitting outside, on a terrace or in the open air
+- "shows_football": shows football or other sports matches
+- "late_night": open late at night, after midnight
+- "cheap": cheap, inexpensive
+- "family_friendly": for families or children
+- "hookah": smoking hookah, see the rules below
+- "study_friendly": a place to study, read or work on a laptop
+- "group_friendly": room for a big group or a large company of people
+- "board_games": board and table games, such as nərd (нарды, backgammon)
+- "desserts": cakes and sweets, including a named dessert such as tiramisu or paxlava
+
+A mood or a vague description of the place (cozy, romantic, beautiful, уютный) is not an attribute. Leave it out.
 
 **radius_m**: a whole number of meters from 100 to 10000, or null.
 - Fill it only if the request contains a number for the distance or for the walking time. Walking covers 80 meters per minute.
@@ -66,6 +80,18 @@ Starbucks yaxındadır?
 
 Burger King hardadır, 1 km-ə qədər
 {"intent":"search","categories":[],"attributes":[],"radius_m":1000,"open_now":false,"name_query":"Burger King"}
+
+noutbukla işləmək üçün sakit kofe şop
+{"intent":"search","categories":["coffee_shop"],"attributes":["quiet","study_friendly"],"radius_m":null,"open_now":false,"name_query":null}
+
+кофейня с десертами
+{"intent":"search","categories":["coffee_shop"],"attributes":["desserts"],"radius_m":null,"open_now":false,"name_query":null}
+
+bar for a birthday party of 15 people
+{"intent":"search","categories":["bar"],"attributes":["group_friendly"],"radius_m":null,"open_now":false,"name_query":null}
+
+уютное кафе
+{"intent":"search","categories":["cafe"],"attributes":[],"radius_m":null,"open_now":false,"name_query":null}
 
 Paul adlı kafe
 {"intent":"search","categories":["cafe"],"attributes":[],"radius_m":null,"open_now":false,"name_query":"Paul"}
