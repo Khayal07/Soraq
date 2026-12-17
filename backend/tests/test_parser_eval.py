@@ -267,6 +267,25 @@ def test_holdout_cases_are_reported_on_their_own() -> None:
     assert "## Failed holdout cases: test-model" not in report
 
 
+def test_attribute_precision_counts_attributes_that_were_not_asked_for() -> None:
+    cases = [
+        case("sakit kafe", categories=["cafe"], attributes=["quiet"]),
+        case("wifi", attributes=["wifi"]),
+        case("bar"),
+        case("tort", "holdout"),
+    ]
+    run, _, _ = run_llm(
+        cases,
+        answer(categories=["cafe"], attributes=["quiet", "cheap"]),  # one of two asked for
+        answer(attributes=["wifi"]),
+        answer(attributes=["late_night"]),  # nothing asked for
+        answer(attributes=["desserts"]),  # holdout: not counted
+    )
+    report = build_report(cases, [evaluate_fallback(cases), run])
+
+    assert "| Attribute precision (not scored) | - | 50% (2/4) |" in report
+
+
 def test_report_marks_unfinished_runs() -> None:
     cases = [case("a"), case("b")]
     run, _, _ = run_llm(cases, answer(), limit=1)

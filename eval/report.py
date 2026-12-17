@@ -35,6 +35,8 @@ def build_report(cases: Sequence[EvalCase], runs: Sequence[Run], notes: str = ""
         f"{counts['holdout']} holdout (`eval/parser_cases.jsonl`).",
         "An exact match needs the right intent, categories, radius, open now and name.",
         "A query without a valid answer counts as wrong in every field.",
+        "Attribute precision is the share of returned attributes that the label has: it counts",
+        "attributes that were not asked for.",
         "",
         "The holdout cases were written by a real user and are a test set: the prompt, examples,",
         "rules and code are never changed to make one pass. They count only in their own row and",
@@ -72,6 +74,19 @@ def _results_table(cases: Sequence[EvalCase], runs: Sequence[Run]) -> list[str]:
             values.append(f"{right / len(scores):.0%} ({right}/{len(scores)})" if scores else "-")
         return values
 
+    def attribute_precision() -> list[str]:
+        values = []
+        for run in runs:
+            answers = {answer.query: answer.got for answer in run.answers}
+            right = returned = 0
+            for case in _answered(cases, run, _DEV_SOURCES):
+                got = answers[case.query]
+                if got is not None:
+                    returned += len(got.attributes)
+                    right += len(set(got.attributes) & set(case.expected.attributes))
+            values.append(f"{right / returned:.0%} ({right}/{returned})" if returned else "-")
+        return values
+
     def milliseconds(percent: int) -> list[str]:
         values = [
             percentile([item.latency_ms for item in run.answers if item.got is not None], percent)
@@ -87,6 +102,7 @@ def _results_table(cases: Sequence[EvalCase], runs: Sequence[Run]) -> list[str]:
         row("Exact match, generated cases", accuracy("exact", ["generated"])),
         row("**Exact match, holdout cases**", accuracy("exact", _HOLDOUT)),
         *(row(label, accuracy(field)) for field, label in _METRICS.items()),
+        row("Attribute precision (not scored)", attribute_precision()),
         row("Latency p50, valid answers only", milliseconds(50)),
         row("Latency p95, valid answers only", milliseconds(95)),
         row("Tokens, input / output", [_tokens(run) for run in runs]),
