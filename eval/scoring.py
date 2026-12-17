@@ -34,7 +34,8 @@ class EvalCase(BaseModel):
 
     query: str
     expected: Annotated[SearchFilters, BeforeValidator(_fill_in_defaults)]
-    source: Literal["seed", "generated"]
+    # holdout: written by a real user, a test set that is reported on its own
+    source: Literal["seed", "generated", "holdout"]
     note: str = ""
 
 

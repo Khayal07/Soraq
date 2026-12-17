@@ -22,8 +22,8 @@ def filters(**changes: Any) -> SearchFilters:  # noqa: ANN401
     return EvalCase.model_validate({"query": "x", "source": "seed", "expected": changes}).expected
 
 
-def case(query: str, **expected: Any) -> EvalCase:  # noqa: ANN401
-    return EvalCase.model_validate({"query": query, "source": "seed", "expected": expected})
+def case(query: str, source: str = "seed", **expected: Any) -> EvalCase:  # noqa: ANN401
+    return EvalCase.model_validate({"query": query, "source": source, "expected": expected})
 
 
 # --- cases ---
@@ -31,7 +31,9 @@ def case(query: str, **expected: Any) -> EvalCase:  # noqa: ANN401
 
 def test_cases_cover_what_they_should() -> None:
     assert sum(item.source == "seed" for item in CASES) == 21
-    assert 40 <= len(CASES) <= 50  # 50 answers a day is the limit of free models
+    assert sum(item.source == "holdout" for item in CASES) == 10
+    dev_cases = [item for item in CASES if item.source != "holdout"]
+    assert 40 <= len(dev_cases) <= 50  # 50 answers a day is the limit of free models
     assert len({normalize(item.query) for item in CASES}) == len(CASES)
     assert {category for item in CASES for category in item.expected.categories} == set(Category)
     assert sum(item.expected.intent == "unsupported" for item in CASES) >= 5
@@ -221,12 +223,33 @@ def test_report_shows_both_parsers_and_the_failed_cases() -> None:
     report = build_report(cases, [fallback, llm])
 
     assert "| | fallback | test-model |" in report
-    assert "| **Overall exact match** | 50% (1/2) | 100% (2/2) |" in report
+    assert "| **Exact match, seed + generated** | 50% (1/2) | 100% (2/2) |" in report
     assert "| Intent | 50% (1/2) | 100% (2/2) |" in report
     assert "| Tokens, input / output | - | 800 / 80 |" in report
     failed = report.split("## Failed cases: fallback")[1].split("## Failed cases: test-model")
     assert "salam" in failed[0]
     assert "None" in failed[1]
+
+
+def test_holdout_cases_are_reported_on_their_own() -> None:
+    cases = [
+        case("yaxında çayxana", categories=["chayxana"]),
+        case("salam", "holdout", intent="unsupported"),
+        case("yaxında bar", "holdout", categories=["bar"]),
+    ]
+    fallback = evaluate_fallback(cases)
+    earlier, _, _ = run_llm(cases[:1], answer(categories=["chayxana"]))
+    report = build_report(cases, [fallback, earlier])
+
+    assert "1 seed, 0 generated, 2 holdout" in report
+    assert "| **Exact match, seed + generated** | 100% (1/1) | 100% (1/1) |" in report
+    assert "| **Exact match, holdout cases** | 50% (1/2) | - |" in report
+    assert "| Intent | 100% (1/1) | 100% (1/1) |" in report
+    dev_failed = report.split("## Failed cases: fallback")[1].split("## Failed cases: test")[0]
+    assert "None." in dev_failed
+    holdout_failed = report.split("## Failed holdout cases: fallback")[1]
+    assert "| salam | intent: unsupported | intent: search |" in holdout_failed
+    assert "## Failed holdout cases: test-model" not in report
 
 
 def test_report_marks_unfinished_runs() -> None:

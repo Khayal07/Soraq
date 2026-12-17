@@ -1,5 +1,5 @@
 import math
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from app.services.filters import SearchFilters
 from eval.runs import Answer, Run
@@ -13,6 +13,10 @@ _METRICS = {
     "name_query": "Name",
     "attributes": "Attributes (not scored)",
 }
+# Holdout cases are a test set: they never count in the other rows.
+_DEV_SOURCES = ("seed", "generated")
+_HOLDOUT = ("holdout",)
+_SOURCES = (*_DEV_SOURCES, *_HOLDOUT)
 
 
 def percentile(values: Sequence[float], percent: int) -> float | None:
@@ -23,14 +27,19 @@ def percentile(values: Sequence[float], percent: int) -> float | None:
 
 
 def build_report(cases: Sequence[EvalCase], runs: Sequence[Run], notes: str = "") -> str:
-    seeds = sum(case.source == "seed" for case in cases)
+    counts = {source: sum(case.source == source for case in cases) for source in _SOURCES}
     lines = [
         "# Query parser evaluation",
         "",
-        f"{len(cases)} labeled queries: {seeds} seed, {len(cases) - seeds} generated "
-        "(`eval/parser_cases.jsonl`).",
+        f"{len(cases)} labeled queries: {counts['seed']} seed, {counts['generated']} generated, "
+        f"{counts['holdout']} holdout (`eval/parser_cases.jsonl`).",
         "An exact match needs the right intent, categories, radius, open now and name.",
         "A query without a valid answer counts as wrong in every field.",
+        "",
+        "The holdout cases were written by a real user and are a test set: the prompt, examples,",
+        "rules and code are never changed to make one pass. They count only in their own row and",
+        "their own lists of failed cases. Every other quality row covers the seed and generated",
+        "cases. A run without answers for the holdout cases shows `-` there.",
         "",
         *([notes.strip(), ""] if notes.strip() else []),
         "## Results",
@@ -38,7 +47,11 @@ def build_report(cases: Sequence[EvalCase], runs: Sequence[Run], notes: str = ""
         *_results_table(cases, runs),
     ]
     for run in runs:
-        lines += ["", f"## Failed cases: {run.name}", "", *_failed_cases(cases, run)]
+        lines += ["", f"## Failed cases: {run.name}", "", *_failed_cases(cases, run, _DEV_SOURCES)]
+    for run in runs:
+        if _answered(cases, run, _HOLDOUT):
+            failed = _failed_cases(cases, run, _HOLDOUT)
+            lines += ["", f"## Failed holdout cases: {run.name}", "", *failed]
     return "\n".join(lines) + "\n"
 
 
@@ -46,15 +59,14 @@ def _results_table(cases: Sequence[EvalCase], runs: Sequence[Run]) -> list[str]:
     def row(label: str, values: Sequence[str]) -> str:
         return f"| {label} | " + " | ".join(values) + " |"
 
-    def accuracy(field: str, source: str | None = None) -> list[str]:
+    def accuracy(field: str, sources: Collection[str] = _DEV_SOURCES) -> list[str]:
         values = []
         for run in runs:
             answers = {answer.query: answer for answer in run.answers}
             # An unfinished run is measured on the cases it got to.
             scores = [
                 score(case.expected, answers[case.query].got)[field]
-                for case in cases
-                if case.query in answers and source in (None, case.source)
+                for case in _answered(cases, run, sources)
             ]
             right = sum(scores)
             values.append(f"{right / len(scores):.0%} ({right}/{len(scores)})" if scores else "-")
@@ -70,9 +82,10 @@ def _results_table(cases: Sequence[EvalCase], runs: Sequence[Run]) -> list[str]:
     return [
         row("", [run.name for run in runs]).replace("|  |", "| |", 1),
         "|---|" + "---:|" * len(runs),
-        row("**Overall exact match**", accuracy("exact")),
-        row("Exact match, seed cases", accuracy("exact", "seed")),
-        row("Exact match, generated cases", accuracy("exact", "generated")),
+        row("**Exact match, seed + generated**", accuracy("exact")),
+        row("Exact match, seed cases", accuracy("exact", ["seed"])),
+        row("Exact match, generated cases", accuracy("exact", ["generated"])),
+        row("**Exact match, holdout cases**", accuracy("exact", _HOLDOUT)),
         *(row(label, accuracy(field)) for field, label in _METRICS.items()),
         row("Latency p50, valid answers only", milliseconds(50)),
         row("Latency p95, valid answers only", milliseconds(95)),
@@ -115,12 +128,17 @@ def _settings(run: Run) -> str:
     return ", ".join(used) or "-"
 
 
-def _failed_cases(cases: Sequence[EvalCase], run: Run) -> list[str]:
+def _answered(cases: Sequence[EvalCase], run: Run, sources: Collection[str]) -> list[EvalCase]:
+    answered = {answer.query for answer in run.answers}
+    return [case for case in cases if case.query in answered and case.source in sources]
+
+
+def _failed_cases(cases: Sequence[EvalCase], run: Run, sources: Collection[str]) -> list[str]:
     answers = {answer.query: answer for answer in run.answers}
     rows = [
         _failed_row(case, answers[case.query])
-        for case in cases
-        if case.query in answers and not score(case.expected, answers[case.query].got)["exact"]
+        for case in _answered(cases, run, sources)
+        if not score(case.expected, answers[case.query].got)["exact"]
     ]
     if not rows:
         return ["None."]
