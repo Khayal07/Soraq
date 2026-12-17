@@ -39,11 +39,13 @@ If several types are asked for, list all of them. If the person asks what is aro
 A mood or a vague description of the place (cozy, romantic, beautiful, уютный) is not an attribute. Leave it out.
 
 **radius_m**: a whole number of meters from 100 to 10000, or null.
-- Fill it only if the request contains a number for the distance or for the walking time. Walking covers 80 meters per minute.
+- Fill it only if the request gives a distance, or a walking or driving time.
+- Walking covers 80 meters per minute. Driving ("maşınla", "на машине", "by car") covers 400 meters per minute.
+- A time can be written in words: "yarım saat", "полчаса" and "half an hour" are 30 minutes; "bir saat", "час" and "an hour" are 60 minutes.
 - Words such as "yaxında", "рядом", "поблизости", "near me" are not a distance: use null.
 - 1 km is 1000 meters. Anything above 10000 becomes 10000, anything below 100 becomes 100: "12 km" is 12000 meters, so 10000.
 
-**open_now**: true only if the request says that the place has to be open at this moment ("indi açıq", "открыто сейчас", "open now"). Being hungry or in a hurry does not count. "Açıq havada" and "открытая терраса" mean sitting outdoors, not open now.
+**open_now**: true only if the request says that the place has to be open at this moment ("indi açıq", "открыто сейчас", "open now"). Being hungry (ac, голодный, hungry) or in a hurry does not count: open_now stays false. "Açıq havada" and "открытая терраса" mean sitting outdoors, not open now.
 
 **name_query**: the name of a specific place or brand, or null.
 - Leave out case endings: "Starbucksda" becomes "Starbucks".
@@ -68,6 +70,15 @@ qelyan ceke bileceyim yer, indi aciq olsun
 
 где выпить пива и посмотреть футбол, не дальше 1,5 км
 {"intent":"search","categories":["bar"],"attributes":["shows_football"],"radius_m":1500,"open_now":false,"name_query":null}
+
+çox acam, harda burger yeyim
+{"intent":"search","categories":["fast_food"],"attributes":[],"radius_m":null,"open_now":false,"name_query":null}
+
+до бара 20 минут на машине
+{"intent":"search","categories":["bar"],"attributes":[],"radius_m":8000,"open_now":false,"name_query":null}
+
+an hour's walk to a tea house
+{"intent":"search","categories":["chayxana"],"attributes":[],"radius_m":4800,"open_now":false,"name_query":null}
 
 quiet place for a coffee, 5 minutes on foot
 {"intent":"search","categories":["coffee_shop"],"attributes":["quiet"],"radius_m":400,"open_now":false,"name_query":null}

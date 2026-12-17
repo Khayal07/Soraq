@@ -101,6 +101,24 @@ def test_near_misses_give_no_category(query: str) -> None:
         ("28 May metrosu", None),
         ("3 manata kofe", None),
         ("24 saat açıq market", None),
+        ("24 hours open cafe", None),
+        ("kafe, saat 10-da açıq", None),
+        ("кафе открыто сейчас", None),
+        ("yarım saat piyada", 2400),
+        ("yarim saat", 2400),
+        ("полчаса пешком", 2400),
+        ("в получасе ходьбы", 2400),
+        ("half an hour walk", 2400),
+        ("bir saat piyada", 4800),
+        ("час пешком", 4800),
+        ("an hour on foot", 4800),
+        ("2 saat piyada", 9600),
+        ("maşınla 10 dəqiqə", 4000),
+        ("masinla 10 deqiqe", 4000),
+        ("5 минут на машине", 2000),
+        ("15 minutes by car", 6000),
+        ("20 min drive", 8000),
+        ("yarım saat maşınla", 10_000),  # 12 km, kept within the allowed range
     ],
 )
 def test_radius(query: str, expected: int | None) -> None:
@@ -121,6 +139,13 @@ def test_radius(query: str, expected: int | None) -> None:
 )
 def test_open_now(query: str) -> None:
     assert parse_with_rules(query).open_now is True
+
+
+@pytest.mark.parametrize(
+    "query", ["acmışam, yaxında fast food", "çox acam", "голоден, хочу шаурму", "I'm hungry"]
+)
+def test_hunger_is_not_open_now(query: str) -> None:
+    assert parse_with_rules(query).open_now is False
 
 
 @pytest.mark.parametrize(
