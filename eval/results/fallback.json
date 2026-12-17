@@ -22,7 +22,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.06140000004961621,
+   "latency_ms": 0.1181000002361543,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -39,7 +39,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03349999997226405,
+   "latency_ms": 0.17149999985122122,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -56,7 +56,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03790000005210459,
+   "latency_ms": 0.06940000002941815,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -73,7 +73,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.023499999997511622,
+   "latency_ms": 0.04849999959333218,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -92,7 +92,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03680000008898787,
+   "latency_ms": 0.07249999998748535,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -111,7 +111,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.04739999985758914,
+   "latency_ms": 0.09279999994760146,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -128,7 +128,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.030199999855540227,
+   "latency_ms": 0.05230000033407123,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -145,7 +145,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.024400000029345392,
+   "latency_ms": 0.04579999995257822,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -162,7 +162,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.025000000050567905,
+   "latency_ms": 0.05469999996421393,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -179,7 +179,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.055799999927330646,
+   "latency_ms": 0.09309999995821272,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -196,7 +196,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.057499999911669875,
+   "latency_ms": 0.07499999992433004,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -213,7 +213,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03339999989293574,
+   "latency_ms": 0.06510000002890592,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -230,7 +230,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.030599999945479794,
+   "latency_ms": 0.05230000033407123,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -247,7 +247,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.025299999833805487,
+   "latency_ms": 0.05379999993238016,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -265,7 +265,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.030100000003585592,
+   "latency_ms": 0.06640000037805294,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -282,7 +282,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.020700000050055678,
+   "latency_ms": 0.04669999998441199,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -299,7 +299,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.029199999971751822,
+   "latency_ms": 0.056400000175926834,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -314,7 +314,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02040000003944442,
+   "latency_ms": 0.030200000310287578,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -329,7 +329,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02220000010311196,
+   "latency_ms": 0.02880000010918593,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -344,7 +344,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.023499999997511622,
+   "latency_ms": 0.03440000000409782,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -359,7 +359,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03880000008393836,
+   "latency_ms": 0.06369999982780428,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -367,14 +367,16 @@
    "query": "qəhvə içməyə yer axtarıram",
    "got": {
     "intent": "search",
-    "categories": [],
+    "categories": [
+     "coffee_shop"
+    ],
     "attributes": [],
     "radius_m": null,
     "open_now": false,
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.029300000051080133,
+   "latency_ms": 0.04560000024866895,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -391,7 +393,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.026700000034907134,
+   "latency_ms": 0.036299999919719994,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -408,7 +410,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.022700000045006163,
+   "latency_ms": 0.03409999999348656,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -425,7 +427,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.035200000183976954,
+   "latency_ms": 0.047900000026857015,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -440,7 +442,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.026299999944967567,
+   "latency_ms": 0.03680000008898787,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -457,7 +459,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.038099999983387534,
+   "latency_ms": 0.05779999992228113,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -474,7 +476,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02570000015111873,
+   "latency_ms": 0.03330000026835478,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -491,7 +493,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02220000010311196,
+   "latency_ms": 0.03389999983482994,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -508,7 +510,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.0271000001248467,
+   "latency_ms": 0.03420000030018855,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -525,7 +527,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.024400000029345392,
+   "latency_ms": 0.03479999986666371,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -544,7 +546,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.028699999802483944,
+   "latency_ms": 0.043900000036956044,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -559,11 +561,11 @@
      "hookah"
     ],
     "radius_m": null,
-    "open_now": false,
+    "open_now": true,
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.032400000009147334,
+   "latency_ms": 0.04639999997380073,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -580,7 +582,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.08759999991525547,
+   "latency_ms": 0.058200000239594374,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -597,7 +599,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02779999999802385,
+   "latency_ms": 0.04239999998389976,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -612,7 +614,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02999999992425728,
+   "latency_ms": 0.06519999988086056,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -627,7 +629,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03420000007281487,
+   "latency_ms": 0.05919999966863543,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -644,7 +646,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02470000003995665,
+   "latency_ms": 0.06029999985912582,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -659,7 +661,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02700000004551839,
+   "latency_ms": 0.05650000002788147,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -676,7 +678,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03870000000461005,
+   "latency_ms": 0.08520000028511276,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -688,12 +690,12 @@
      "restaurant"
     ],
     "attributes": [],
-    "radius_m": null,
+    "radius_m": 2400,
     "open_now": false,
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03569999989849748,
+   "latency_ms": 0.10350000002290471,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -710,7 +712,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.026200000093012932,
+   "latency_ms": 0.048800000058690784,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -725,7 +727,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.02210000002378365,
+   "latency_ms": 0.03549999973984086,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -740,7 +742,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.023099999907572055,
+   "latency_ms": 0.03969999988839845,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -757,7 +759,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.030999999808045686,
+   "latency_ms": 0.049000000217347406,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -775,7 +777,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03930000002583256,
+   "latency_ms": 0.052400000186025864,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -790,7 +792,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.023899999860077514,
+   "latency_ms": 0.03710000009959913,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -807,7 +809,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.05289999990054639,
+   "latency_ms": 0.08539999998902204,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -822,7 +824,264 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.023299999838855,
+   "latency_ms": 0.034300000152143184,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "голоден, хочу шаурму",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "fast_food"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.04089999993084348,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "I'm hungry, any burger place nearby?",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "fast_food"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.050600000122358324,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "bir saat piyada gedə bilərəm, restoran lazımdır",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "restaurant"
+    ],
+    "attributes": [],
+    "radius_m": 4800,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.06960000018807477,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "полчаса пешком до кафе",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "cafe"
+    ],
+    "attributes": [],
+    "radius_m": 2400,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.044800000068789814,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "pub within half an hour walk",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "bar"
+    ],
+    "attributes": [],
+    "radius_m": 2400,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.04910000006930204,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "maşınla 10 dəqiqəlik məsafədə çayxana",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "chayxana"
+    ],
+    "attributes": [],
+    "radius_m": 4000,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.050999999984924216,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "ресторан в 5 минутах на машине",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "restaurant"
+    ],
+    "attributes": [],
+    "radius_m": 2000,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.05269999974188977,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "coffee shop 15 minutes by car",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "coffee_shop"
+    ],
+    "attributes": [],
+    "radius_m": 6000,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.05129999999553547,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "qəhvəxana axtarıram",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "coffee_shop"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.03599999990910874,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "наргиле рядом",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "hookah_lounge"
+    ],
+    "attributes": [
+     "hookah"
+    ],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.03640000022642198,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "laptopla işləmək üçün kafe",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "cafe"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.04549999994196696,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "ресторан для большой компании, нас 12 человек",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "restaurant"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.07579999964946182,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "nərd oynamaq olan çayxana",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "chayxana"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.043000000005122274,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "cafe with good tiramisu",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "cafe"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.03680000008898787,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "query": "romantic dinner restaurant",
+   "got": {
+    "intent": "search",
+    "categories": [
+     "restaurant"
+    ],
+    "attributes": [],
+    "radius_m": null,
+    "open_now": false,
+    "name_query": null
+   },
+   "error": null,
+   "latency_ms": 0.039600000036443816,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -841,7 +1100,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.04009999997833802,
+   "latency_ms": 0.058600000102160266,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -856,7 +1115,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03339999989293574,
+   "latency_ms": 0.048800000058690784,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -873,7 +1132,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03620000006776536,
+   "latency_ms": 0.05599999985861359,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -893,7 +1152,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.05149999992681842,
+   "latency_ms": 0.09379999983138987,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -910,7 +1169,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.040500000068277586,
+   "latency_ms": 0.06279999979597051,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -925,7 +1184,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.04850000004807953,
+   "latency_ms": 0.07420000019919826,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -940,7 +1199,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03219999985049071,
+   "latency_ms": 0.05200000032345997,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -957,7 +1216,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.05030000011174707,
+   "latency_ms": 0.07940000023154425,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -974,7 +1233,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.031200000194075983,
+   "latency_ms": 0.046799999836366624,
    "input_tokens": 0,
    "output_tokens": 0
   },
@@ -989,7 +1248,7 @@
     "name_query": null
    },
    "error": null,
-   "latency_ms": 0.03199999991920777,
+   "latency_ms": 0.05109999983687885,
    "input_tokens": 0,
    "output_tokens": 0
   }
