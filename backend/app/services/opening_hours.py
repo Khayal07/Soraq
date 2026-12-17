@@ -24,10 +24,14 @@ _NIGHT_ENDS = time(5)
 
 @lru_cache(maxsize=4096)
 def parse_hours(hours: str) -> OpeningHours | None:
-    """None if the text doesn't follow the OSM syntax.
+    """None if the text doesn't follow the OSM syntax or says nothing about the hours.
 
     No country is given: the library has no public holidays for Azerbaijan, so "PH" never applies.
     """
+    text = hours.strip()
+    # The library reads a blank text or a lone comment such as "call us" as open all the time.
+    if not text or (len(text) > 1 and text.startswith('"') and text.endswith('"')):
+        return None
     try:
         return OpeningHours(hours, timezone=BAKU)
     except Exception:  # any text from OSM can fail, in any way

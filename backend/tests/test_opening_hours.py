@@ -39,6 +39,8 @@ BROKEN_FORMATS = [
     "All week 08:30 - 00:00",
     "по будням",
     "\x00",
+    "   ",
+    '"call us"',
 ]
 
 
