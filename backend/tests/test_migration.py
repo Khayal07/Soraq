@@ -36,6 +36,7 @@ def test_places_table_has_the_expected_columns(engine: Engine) -> None:
         "opening_hours",
         "phone",
         "website",
+        "attributes",
         "created_at",
         "updated_at",
     }

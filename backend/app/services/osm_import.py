@@ -1,6 +1,8 @@
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date, datetime
 from itertools import batched
 from typing import Any
 
@@ -18,7 +20,10 @@ from app.services.categories import (
     is_chayxana_by_tea_word_only,
     normalize,
 )
+from app.services.filters import Attribute
+from app.services.opening_hours import BAKU, parse_hours
 from app.services.overpass import Area
+from app.services.place_attributes import ATTRIBUTES_WITH_DATA, derive_attributes
 
 _BATCH_SIZE = 500
 _LOUNGE = re.compile("lounge")
@@ -41,10 +46,17 @@ class PlaceRow:
     opening_hours: str | None
     phone: str | None
     website: str | None
+    attributes: dict[Attribute, bool]
 
 
-def parse_elements(elements: Iterable[Mapping[str, Any]]) -> tuple[list[PlaceRow], int]:
-    """Turn Overpass elements into rows. Also returns how many had no coordinates."""
+def parse_elements(
+    elements: Iterable[Mapping[str, Any]], week_start: date | None = None
+) -> tuple[list[PlaceRow], int]:
+    """Turn Overpass elements into rows. Also returns how many had no coordinates.
+
+    `late_night` is decided on the 7 days from `week_start`, by default from today in Baku.
+    """
+    week_start = week_start or datetime.now(BAKU).date()
     rows: dict[tuple[str, int], PlaceRow] = {}
     skipped = 0
     for element in elements:
@@ -54,12 +66,12 @@ def parse_elements(elements: Iterable[Mapping[str, Any]]) -> tuple[list[PlaceRow
         if "lat" not in position or "lon" not in position:
             skipped += 1
             continue
-        row = _to_row(element, position["lat"], position["lon"])
+        row = _to_row(element, position["lat"], position["lon"], week_start)
         rows[row.osm_type, row.osm_id] = row
     return list(rows.values()), skipped
 
 
-def _to_row(element: Mapping[str, Any], lat: float, lng: float) -> PlaceRow:
+def _to_row(element: Mapping[str, Any], lat: float, lng: float, week_start: date) -> PlaceRow:
     tags: dict[str, str] = element["tags"]
     category, source = classify(tags)
     return PlaceRow(
@@ -78,6 +90,7 @@ def _to_row(element: Mapping[str, Any], lat: float, lng: float) -> PlaceRow:
         opening_hours=tags.get("opening_hours"),
         phone=_first(tags, "phone", "contact:phone", "contact:mobile"),
         website=_first(tags, "website", "contact:website", "url"),
+        attributes=derive_attributes(tags, week_start),
     )
 
 
@@ -126,6 +139,7 @@ def _to_values(row: PlaceRow) -> dict[str, Any]:
         "opening_hours": row.opening_hours,
         "phone": row.phone,
         "website": row.website,
+        "attributes": {attribute.value: value for attribute, value in row.attributes.items()},
     }
 
 
@@ -227,6 +241,85 @@ def _matching_name(row: PlaceRow, pattern: re.Pattern[str]) -> str | None:
     """The name that matches; it may be a translation rather than the main name."""
     names = [row.name, *(row.raw_tags.get(key) for key in NAME_KEYS)]
     return next((name for name in names if name and pattern.search(normalize(name))), None)
+
+
+_ATTRIBUTE_SOURCES = {
+    Attribute.WIFI: "`internet_access`",
+    Attribute.OUTDOOR_SEATING: "`outdoor_seating`",
+    Attribute.DESSERTS: "`cuisine`: cake, dessert, ice_cream, confectionery, pastry",
+    Attribute.LATE_NIGHT: "`opening_hours`: open between 00:00 and 05:00",
+}
+
+
+def build_attribute_report(rows: Sequence[PlaceRow]) -> str:
+    """Describe in Markdown how many places have each attribute from their tags."""
+    total = len(rows)
+
+    def share(count: int) -> str:
+        return f"{count} ({_percent(count, total)})"
+
+    lines = [
+        "# Attribute data report: Baku",
+        "",
+        "Attributes computed from OSM tags at import. A missing tag means unknown, never no.",
+        "",
+        f"- Places: {total}",
+        "- Source: © OpenStreetMap contributors, ODbL",
+        "",
+        "## Attributes",
+        "",
+        "| Attribute | From | Yes | No | Unknown |",
+        "|---|---|---:|---:|---:|",
+    ]
+    for attribute in ATTRIBUTES_WITH_DATA:
+        values = [row.attributes.get(attribute) for row in rows]
+        yes, no = values.count(True), values.count(False)
+        lines.append(
+            f"| {attribute} | {_ATTRIBUTE_SOURCES[attribute]} | {share(yes)} | {share(no)} "
+            f"| {share(total - yes - no)} |"
+        )
+
+    lines += [
+        "",
+        "Places with the attribute, by category:",
+        "",
+        "| Category | Places | " + " | ".join(ATTRIBUTES_WITH_DATA) + " |",
+        "|---|---:|" + "---:|" * len(ATTRIBUTES_WITH_DATA),
+    ]
+    by_category = Counter(row.category for row in rows)
+    for category, count in by_category.most_common():
+        members = [row for row in rows if row.category == category]
+        cells = [
+            str(sum(row.attributes.get(attribute) is True for row in members))
+            for attribute in ATTRIBUTES_WITH_DATA
+        ]
+        lines.append(f"| {category} | {count} | " + " | ".join(cells) + " |")
+
+    hours = [row.opening_hours for row in rows if row.opening_hours]
+    broken = Counter(text for text in hours if parse_hours(text) is None)
+    lines += [
+        "",
+        "## Opening hours",
+        "",
+        "Every search result gets `open_status`: open, closed or unknown. Unknown is never treated",
+        "as closed.",
+        "",
+        "| | Places | Share |",
+        "|---|---:|---:|",
+        f"| With `opening_hours` | {len(hours)} | {_percent(len(hours), total)} |",
+        f"| Understood | {len(hours) - broken.total()} "
+        f"| {_percent(len(hours) - broken.total(), total)} |",
+        f"| Not understood, status unknown | {broken.total()} "
+        f"| {_percent(broken.total(), total)} |",
+        "",
+        "Not understood:",
+        "",
+        *(
+            f"- `{text.replace(chr(10), chr(92) + 'n')}` ({count})"
+            for text, count in sorted(broken.items(), key=lambda item: (-item[1], item[0]))
+        ),
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def _percent(part: int, whole: int) -> str:

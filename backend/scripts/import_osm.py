@@ -13,7 +13,12 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_engine
-from app.services.osm_import import build_report, parse_elements, upsert_places
+from app.services.osm_import import (
+    build_attribute_report,
+    build_report,
+    parse_elements,
+    upsert_places,
+)
 from app.services.overpass import OverpassError, fetch
 
 logger = logging.getLogger("import_osm")
@@ -31,6 +36,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         help="raions: the administrative area of Baku (default); bbox: an approximate rectangle",
     )
     parser.add_argument("--report", type=Path, metavar="PATH", help="also save the report here")
+    parser.add_argument(
+        "--attribute-report", type=Path, metavar="PATH", help="save the attribute report here"
+    )
     return parser.parse_args(argv)
 
 
@@ -61,10 +69,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     print(report)
     if args.report:
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(report, encoding="utf-8", newline="\n")
-        logger.info("Saved report to %s", args.report)
+        _save(report, args.report)
+    if args.attribute_report:
+        _save(build_attribute_report(rows), args.attribute_report)
     return 0
+
+
+def _save(report: str, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(report, encoding="utf-8", newline="\n")
+    logger.info("Saved report to %s", path)
 
 
 if __name__ == "__main__":

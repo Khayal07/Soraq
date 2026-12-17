@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,12 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import Place
-from app.services.osm_import import build_report, parse_elements, upsert_places
+from app.services.osm_import import (
+    build_attribute_report,
+    build_report,
+    parse_elements,
+    upsert_places,
+)
 from app.services.overpass import BAKU_RAIONS, cache_path
 from tests.conftest import BACKEND_DIR
 
@@ -65,6 +71,14 @@ def test_node_becomes_a_row() -> None:
     assert row.phone == "+994 12 000 00 00"
     assert row.website == "https://example.com"
     assert row.raw_tags == element["tags"]
+    assert row.attributes == {"late_night": False}
+
+
+def test_attributes_come_from_the_tags() -> None:
+    tags = {"internet_access": "wlan", "cuisine": "cake", "opening_hours": "Th-Sa 21:00-02:00"}
+    [row], _ = parse_elements([node(1, **tags)], week_start=date(2026, 12, 14))
+
+    assert row.attributes == {"wifi": True, "desserts": True, "late_night": True}
 
 
 def test_way_uses_its_center() -> None:
@@ -148,6 +162,19 @@ def test_changed_tags_update_the_row(session: Session) -> None:
     assert after.updated_at > updated_at
 
 
+def test_attributes_are_stored_and_updated(session: Session) -> None:
+    import_elements(session, node(1, internet_access="wlan", outdoor_seating="no"))
+    assert session.scalars(select(Place)).one().attributes == {
+        "wifi": True,
+        "outdoor_seating": False,
+    }
+    session.expunge_all()
+
+    import_elements(session, node(1))
+
+    assert session.scalars(select(Place)).one().attributes == {}
+
+
 def test_coordinates_are_stored_in_the_right_order(session: Session) -> None:
     import_elements(session, node(1))
 
@@ -183,6 +210,34 @@ def test_report_numbers() -> None:
     assert "| chayxana | 2 | 50% | 50% | 1 | 1 |" in report
     assert "| restaurant | 1 | 100% | 0% | 1 | 0 |" in report
     assert "| bar | 0 | - | - | 0 | 0 |" in report
+    assert "© OpenStreetMap contributors" in report
+
+
+def test_attribute_report() -> None:
+    rows, _ = parse_elements(
+        [
+            node(1, internet_access="wlan", opening_hours="Mo-Su 12:00-02:00"),
+            node(2, internet_access="no", cuisine="cake", amenity="restaurant"),
+            node(3, outdoor_seating="yes", opening_hours="All week 08:30 - 00:00"),
+            node(4, opening_hours="Mo-We 10:00-23:59,\nTh-Su 09:00-23:59"),
+        ],
+        week_start=date(2026, 12, 14),
+    )
+    report = build_attribute_report(rows)
+
+    # yes, no, unknown
+    assert "| wifi | `internet_access` | 1 (25%) | 1 (25%) | 2 (50%) |" in report
+    assert "| outdoor_seating | `outdoor_seating` | 1 (25%) | 0 (0%) | 3 (75%) |" in report
+    assert "| 1 (25%) | 0 (0%) | 3 (75%) |" in report.split("| desserts |")[1]
+    assert "| 1 (25%) | 0 (0%) | 3 (75%) |" in report.split("| late_night |")[1]
+    # by category: places, then wifi, outdoor_seating, desserts, late_night
+    assert "| cafe | 3 | 1 | 1 | 0 | 1 |" in report
+    assert "| restaurant | 1 | 0 | 0 | 1 | 0 |" in report
+    assert "| With `opening_hours` | 3 | 75% |" in report
+    assert "| Understood | 1 | 25% |" in report
+    assert "| Not understood, status unknown | 2 | 50% |" in report
+    assert "- `All week 08:30 - 00:00` (1)" in report
+    assert "- `Mo-We 10:00-23:59,\\nTh-Su 09:00-23:59` (1)" in report
     assert "© OpenStreetMap contributors" in report
 
 
@@ -238,10 +293,12 @@ def test_command_line_import(session: Session, tmp_path: Path) -> None:
     elements = [*areas, node(1, name="Nəsimi Lounge"), node(2, name="Чайная")]
     cache_path("raions", tmp_path).write_text(json.dumps({"elements": elements}), encoding="utf-8")
     report_path = tmp_path / "docs" / "report.md"
+    attribute_report_path = tmp_path / "docs" / "attributes.md"
+    options = ["--report", str(report_path), "--attribute-report", str(attribute_report_path)]
 
     for _ in range(2):
         result = subprocess.run(
-            [sys.executable, "-m", "scripts.import_osm", "--report", str(report_path)],
+            [sys.executable, "-m", "scripts.import_osm", *options],
             cwd=BACKEND_DIR,
             env=os.environ
             | {"RAW_DATA_DIR": str(tmp_path), "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"},
@@ -252,4 +309,5 @@ def test_command_line_import(session: Session, tmp_path: Path) -> None:
 
     assert "Nəsimi Lounge" in result.stdout
     assert "Nəsimi Lounge" in report_path.read_text(encoding="utf-8")
+    assert "| wifi |" in attribute_report_path.read_text(encoding="utf-8")
     assert session.scalar(select(func.count()).select_from(Place)) == 2
