@@ -12,9 +12,12 @@ dependencies = [
     "fastapi>=0.115",
     "geoalchemy2>=0.17",
     "httpx2>=2.0",
+    "opening-hours-py>=2.1",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.6",
     "sqlalchemy>=2.0.36,<3",
+    # Windows has no time zone database of its own
+    "tzdata>=2024.1",
     "uvicorn>=0.32",
 ]
 
