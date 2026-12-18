@@ -50,7 +50,7 @@ are not used.
 
 | Venue | Candidate | Category | Score | Why it is not clear |
 |---|---|---|---:|---|
-| Nur Lounge (Fairmont Baku) | [Ramin Nur Şadlıq Sarayı](https://www.openstreetmap.org/node/3713207308) | restaurant | 0.80 | only a part of the name matches; on another street: Nur Kafe (2 Aprel \\ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.) and 1 more |
+| Nur Lounge (Fairmont Baku) | [Ramin Nur Şadlıq Sarayı](https://www.openstreetmap.org/node/3713207308) | restaurant | 0.80 | only a part of the name matches; on another street: Nur Kafe (2 Aprel \\ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.), NUR Lounge Ağ Şəhər (2-ci fəvvarələr küçəsi) |
 | Magic club | [Alximik Magic Bar](https://www.openstreetmap.org/node/7006580086) | bar | 0.80 | only a part of the name matches |
 | Cay Evi 145 | [145Çay Evi](https://www.openstreetmap.org/node/4316817496) | chayxana | 1.00 | chain with several branches |
 | Saperavi | [Saperavi Gürcü Mətbəxi](https://www.openstreetmap.org/node/4820560721) | restaurant | 0.80 | only a part of the name matches |

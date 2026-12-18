@@ -64,6 +64,15 @@ def test_matches_file(tmp_path: Path) -> None:
     assert (first["category"], first["score"]) == ("restaurant", "1.0")
 
 
+@pytest.mark.parametrize("column", ["name_az", "name_ru", "name_en"])
+def test_a_name_in_any_language_is_found(tmp_path: Path, session: Session, column: str) -> None:
+    session.add(place(7, "Другое имя", "cafe", 700, **{column: "Come In"}))
+    session.commit()
+    run(tmp_path)
+
+    assert rows(tmp_path)[-1] == ("Come In Club", "7", "matched", "")
+
+
 def test_summary(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     run(tmp_path)
     printed = capsys.readouterr().out

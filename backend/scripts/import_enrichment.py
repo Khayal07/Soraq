@@ -23,7 +23,9 @@ from app.services.enrichment_files import (
     EnrichmentError,
     read_lounges,
     read_matches,
+    read_text,
     read_venues,
+    write_text,
 )
 from app.services.enrichment_report import build_enrichment_report
 
@@ -62,20 +64,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise EnrichmentError("There are no places yet. Run scripts.import_osm first.")
             changes = save_hookah_facts(session, facts)
             session.flush()
-            notes = folder / NOTES_FILE
-            text = notes.read_text("utf-8") if notes.exists() else ""
-            report = build_enrichment_report(session, matches, text)
+            report = build_enrichment_report(session, matches, read_text(folder / NOTES_FILE))
+        print(
+            f"added: {changes.added}, updated: {changes.updated}, "
+            f"removed: {changes.removed}, unchanged: {changes.unchanged}"
+        )
+        if args.report:
+            write_text(args.report, report)
+            logger.info("Saved report to %s", args.report)
     except EnrichmentError as error:
         logger.error("%s", error)
         return 1
-    print(
-        f"added: {changes.added}, updated: {changes.updated}, "
-        f"removed: {changes.removed}, unchanged: {changes.unchanged}"
-    )
-    if args.report:
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(report, encoding="utf-8", newline="\n")
-        logger.info("Saved report to %s", args.report)
     return 0
 
 

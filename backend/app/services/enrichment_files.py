@@ -1,11 +1,12 @@
 """The CSV files in data/enrichment. People edit them by hand, so every problem names its line."""
 
 import csv
+import io
 from collections import Counter
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -90,6 +91,10 @@ class MatchRow(BaseModel):
     def key(self) -> tuple[str, str | None, int | None]:
         return self.venue_name, self.osm_type, self.osm_id
 
+    @property
+    def label(self) -> str:
+        return f"{self.venue_name} -> {self.osm_type}/{self.osm_id}"
+
 
 def read_venues(path: Path) -> list[Venue]:
     venues = _read(path, Venue)
@@ -106,14 +111,39 @@ def read_lounges(path: Path) -> list[LoungeCheck]:
 
 
 def read_matches(path: Path) -> list[MatchRow]:
-    return _read(path, MatchRow)
+    rows = _read(path, MatchRow)
+    # Two rows could carry opposite reviews.
+    counts = Counter(row.key for row in rows)
+    repeated = {row.label: None for row in rows if counts[row.key] > 1}
+    if repeated:
+        raise EnrichmentError(f"{path.name}: more than one row for {', '.join(repeated)}")
+    return rows
 
 
 def write_matches(path: Path, rows: Sequence[MatchRow]) -> None:
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, MatchRow.model_fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(row.model_dump() for row in rows)
+    text = io.StringIO()
+    writer = csv.DictWriter(text, MatchRow.model_fields, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(row.model_dump() for row in rows)
+    write_text(path, text.getvalue())
+
+
+def write_text(path: Path, text: str) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    except OSError as error:
+        raise EnrichmentError(
+            f"Can't write {path}: {error.strerror}. Is it open in another program?"
+        ) from None
+
+
+def read_text(path: Path) -> str:
+    """The text of an optional file, empty if it doesn't exist."""
+    try:
+        return path.read_text("utf-8-sig") if path.exists() else ""
+    except UnicodeDecodeError:
+        raise EnrichmentError(f"{path.name}: not UTF-8") from None
 
 
 def _read[Row: BaseModel](path: Path, model: type[Row]) -> list[Row]:
@@ -135,8 +165,12 @@ def _read[Row: BaseModel](path: Path, model: type[Row]) -> list[Row]:
 
 
 def _parse[Row: BaseModel](
-    path: Path, line: int, values: dict[str, str | None], model: type[Row]
+    path: Path, line: int, values: dict[str | None, Any], model: type[Row]
 ) -> Row:
+    # DictReader puts the cells after the last column under None.
+    surplus = [cell for cell in values.get(None, []) if cell.strip()]
+    if surplus:
+        raise EnrichmentError(f"{path.name}, line {line}: one comma too many before {surplus}")
     try:
         # A short line leaves its last columns out.
         return model.model_validate({key: value or "" for key, value in values.items() if key})

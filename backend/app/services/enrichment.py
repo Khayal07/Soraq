@@ -66,7 +66,7 @@ def build_match_rows(
     reviewed = [row for row in previous if row.review]
     lost = [row for row in reviewed if row.key not in by_key]
     if lost:
-        listed = ", ".join(f"{row.venue_name} -> {row.osm_type}/{row.osm_id}" for row in lost)
+        listed = ", ".join(row.label for row in lost)
         raise EnrichmentError(
             f"These reviewed rows are no longer candidates: {listed}. Nothing was written. "
             "Clear their review column if that is right."
@@ -103,6 +103,7 @@ def collect_hookah_facts(
 ) -> dict[OsmKey, FactValues]:
     """The facts that the files support: clear or accepted matches, and lounges with an answer."""
     by_name = {venue.name: venue for venue in venues}
+    matches = list(matches)
     found: defaultdict[OsmKey, list[FactValues]] = defaultdict(list)
     for row in matches:
         venue = by_name.get(row.venue_name)
@@ -123,6 +124,13 @@ def collect_hookah_facts(
                     method="web_catalog",
                 )
             )
+    # Without this, a cut-off file would remove facts and a new venue would be forgotten.
+    without_row = by_name.keys() - {row.venue_name for row in matches}
+    if without_row:
+        raise EnrichmentError(
+            f"{MATCHES_FILE} has no row for {', '.join(sorted(without_row))}. "
+            "Run scripts.match_enrichment again."
+        )
     for lounge in lounges:
         if lounge.has_hookah != "unknown" and lounge.source_url and lounge.confidence:
             found[lounge.osm_type, lounge.osm_id].append(

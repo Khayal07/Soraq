@@ -1,5 +1,5 @@
 venue_name,osm_type,osm_id,osm_name,category,score,status,reason,review
-Nur Lounge (Fairmont Baku),node,3713207308,Ramin Nur Şadlıq Sarayı,restaurant,0.8,ambiguous,"only a part of the name matches; on another street: Nur Kafe (2 Aprel \ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.) and 1 more",
+Nur Lounge (Fairmont Baku),node,3713207308,Ramin Nur Şadlıq Sarayı,restaurant,0.8,ambiguous,"only a part of the name matches; on another street: Nur Kafe (2 Aprel \ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.), NUR Lounge Ağ Şəhər (2-ci fəvvarələr küçəsi)",
 Malacannes,node,5840357560,MALACANNES,restaurant,1.0,matched,"same name, the only one; street not known",
 Basqa yer,,,,,,no_match,no place with a similar name,
 Cafe el Toro,,,,,,no_match,no place with a similar name,

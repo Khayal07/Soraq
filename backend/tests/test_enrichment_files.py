@@ -8,6 +8,7 @@ from app.services.enrichment_files import (
     read_lounges,
     read_matches,
     read_venues,
+    write_matches,
 )
 from tests.enrichment_data import LOUNGES_FILE, MATCHES_FILE, VENUES_FILE, write
 
@@ -75,6 +76,29 @@ def test_a_repeated_venue_name_is_an_error(tmp_path: Path) -> None:
 
     with pytest.raises(EnrichmentError, match="Xurma"):
         read_venues(path)
+
+
+def test_a_review_typed_one_column_too_far_is_an_error(tmp_path: Path) -> None:
+    path = write(tmp_path, MATCHES_FILE, {})
+    path.write_text(path.read_text("utf-8").rstrip() + ",accept\n", "utf-8")
+
+    with pytest.raises(EnrichmentError, match=r"line 2.*accept"):
+        read_matches(path)
+
+
+def test_the_same_candidate_twice_is_an_error(tmp_path: Path) -> None:
+    path = write(tmp_path, MATCHES_FILE, {"review": "accept"}, {"review": "reject"})
+
+    with pytest.raises(EnrichmentError, match="Xurma -> node/1"):
+        read_matches(path)
+
+
+def test_a_file_that_is_open_elsewhere_is_an_error(tmp_path: Path) -> None:
+    rows = read_matches(write(tmp_path, MATCHES_FILE, {}))
+    (tmp_path / "folder").mkdir()  # can't be written to, like a file that Excel has open
+
+    with pytest.raises(EnrichmentError, match="folder"):
+        write_matches(tmp_path / "folder", rows)
 
 
 def test_wrong_separator_is_an_error(tmp_path: Path) -> None:

@@ -81,6 +81,8 @@ def test_a_part_of_the_name_is_a_weak_match(venue: str, place: str) -> None:
         ("12/14 Nigar Rafibeyli St", "Nigar Rafibeyli"),
         ("153 Neftçilər Ave (Port Baku)", "Neftçilər"),
         ("Nizami St", "Nizami"),
+        ("8 Nizami Street", "Nizami"),
+        ("5 Azadlıq avenue", "Azadlıq"),
         ("Molokan Garden", None),  # a landmark, not a street
         ("National Flag Square complex", None),
         ("", None),
@@ -190,6 +192,17 @@ def test_two_places_on_the_street_stay_ambiguous() -> None:
     assert match_venue("Pakhlava", "14 Khojaly Ave", places).status == "ambiguous"
 
 
+def test_candidates_on_the_street_come_first() -> None:
+    places = [
+        osm("Pakhlava"),
+        osm("Pakhlava", street="Xocalı pr."),
+        osm("Paxlava", street="Xocalı pr."),
+    ]
+    match = match_venue("Pakhlava", "14 Khojaly Ave", places)
+
+    assert [item.same_street for item in match.candidates] == [True, True, None]
+
+
 def test_the_street_does_not_make_a_weak_name_strong() -> None:
     places = [osm("Saperavi Gürcü Mətbəxi", street="Rəşid Behbudov küçəsi")]
 
@@ -201,6 +214,13 @@ def test_another_street_rejects_a_candidate() -> None:
 
     assert found(match) == ("no_match", [])
     assert "Nur Kafe (Nizami küç.)" in match.reason
+
+
+def test_rejected_places_are_named_for_the_reviewer() -> None:
+    """The fourth one is the place that the lounge list asks to check."""
+    places = [osm(f"Nur {word}", street="Nizami küç.") for word in ("Bir", "İki", "Üç", "Lounge")]
+
+    assert "Nur Lounge (Nizami küç.)" in match_venue("Nur", "1A Mehdi Hüseyn St", places).reason
 
 
 def test_a_rejected_candidate_leaves_the_other_one() -> None:

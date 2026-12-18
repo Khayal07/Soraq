@@ -198,8 +198,41 @@ def test_a_place_that_is_not_in_the_database_is_skipped(
 def test_a_way_is_not_a_node_with_the_same_number(tmp_path: Path, session: Session) -> None:
     edit(tmp_path / MATCHES_FILE, 0, osm_type="way")
     run(tmp_path)
-
     assert facts(session) == {4: False}
+
+    way = place(1, "Xurma", "bar", 100)
+    way.osm_type = "way"
+    session.add(way)
+    session.commit()
+    run(tmp_path)
+    query = select(Place.osm_type).join(PlaceFact, PlaceFact.place_id == Place.id)
+    assert session.scalars(query.where(Place.osm_id == 1)).all() == ["way"]
+
+
+def test_a_venue_without_a_row_stops_the_import(
+    tmp_path: Path, session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Otherwise a cut-off file would remove facts, and a new venue would be forgotten."""
+    run(tmp_path)
+    write(tmp_path, MATCHES_FILE, {"venue_name": "Xurma", "osm_id": 1})
+
+    assert run(tmp_path) == 1
+    assert facts(session) == {1: True, 4: False}
+    assert "Nalbaki" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [("source_url", "https://example.com/new"), ("source_type", "news"), ("confidence", "high")],
+)
+def test_every_changed_value_is_updated(
+    tmp_path: Path, session: Session, column: str, value: str
+) -> None:
+    run(tmp_path)
+    edit(tmp_path / VENUES_FILE, 0, **{column: value})
+    run(tmp_path)
+
+    assert fact(session, 1)[column] == value
 
 
 def test_an_unknown_venue_stops_the_import(
@@ -310,6 +343,23 @@ def test_report_includes_the_notes(tmp_path: Path) -> None:
     (tmp_path / "notes.md").write_text("## Links\n\nAll of them öpen.\n", "utf-8")
 
     assert "All of them öpen." in section(report(tmp_path), "Links")
+
+
+def test_notes_in_another_encoding_are_an_error(
+    tmp_path: Path, session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    (tmp_path / "notes.md").write_bytes("öpen".encode("cp1252"))
+
+    assert run(tmp_path) == 1
+    assert "notes.md" in caplog.text
+    assert facts(session) == {}
+
+
+def test_a_report_path_that_cannot_be_written_is_an_error(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert run(tmp_path, "--report", str(tmp_path)) == 1
+    assert "report" in caplog.text
 
 
 def test_table_cells_can_contain_bars(tmp_path: Path) -> None:

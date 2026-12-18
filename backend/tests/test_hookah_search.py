@@ -75,6 +75,17 @@ def test_a_hookah_request_finds_lounges_and_places_with_a_fact() -> None:
     assert (body["applied"]["radius_m"], body["applied"]["radius_expanded"]) == (1000, False)
 
 
+def test_a_fact_about_something_else_is_not_about_hookah(session: Session) -> None:
+    target, fact = with_fact(place(10, "Restoran Wifi", "restaurant", 150), True)
+    session.add(target)
+    session.flush()
+    fact.place_id, fact.attribute = target.id, "wifi"
+    session.add(fact)
+    session.commit()
+
+    assert "Restoran Wifi" not in names(search("qəlyan çəkmək istəyirəm"))
+
+
 def test_results_show_the_fact_and_its_source() -> None:
     results = by_name(search("qəlyan çəkmək istəyirəm"))
 

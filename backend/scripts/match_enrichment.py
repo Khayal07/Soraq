@@ -55,10 +55,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not places:
             raise EnrichmentError("There are no places yet. Run scripts.import_osm first.")
         rows = build_match_rows(venues, places, previous)
+        write_matches(path, rows)
     except EnrichmentError as error:
         logger.error("%s", error)
         return 1
-    write_matches(path, rows)
     logger.info("Saved %d rows to %s", len(rows), path)
     print(summarize(rows))
     return 0

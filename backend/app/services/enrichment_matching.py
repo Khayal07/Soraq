@@ -17,7 +17,7 @@ from app.services.categories import normalize
 STRONG_SCORE = 0.95
 WEAK_SCORE = 0.8
 MAX_CANDIDATES = 5
-MAX_REJECTED_SHOWN = 3
+MAX_REJECTED_SHOWN = 5
 SAME_STREET_SCORE = 0.8
 
 # Compared after normalize(), which turns "restoranı" into "restorani".
@@ -48,7 +48,9 @@ _SPELLINGS = (
 )
 _WORD = re.compile(r"\d+|[^\W\d_]+")  # "145Çay" is two words
 _IN_BRACKETS = re.compile(r"\(.*?\)")
-_VENUE_STREET = re.compile(r"\s*(?:\d+\w?(?:/\d+)?\s+)?(.+?)\s+(?:St|Ave)\b")
+_VENUE_STREET = re.compile(
+    r"\s*(?:\d+\w?(?:/\d+)?\s+)?(.+?)\s+(?:St|Street|Ave|Avenue)\b", re.IGNORECASE
+)
 _CYRILLIC = re.compile("[а-яё]", re.IGNORECASE)
 
 Words = tuple[str, ...]
