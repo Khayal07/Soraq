@@ -61,8 +61,8 @@ def engine(alembic_config: Config) -> Iterator[Engine]:
 
 @pytest.fixture
 def session(engine: Engine) -> Iterator[Session]:
-    """A session on an empty places table."""
+    """A session on empty tables."""
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE places RESTART IDENTITY"))
+        conn.execute(text("TRUNCATE places RESTART IDENTITY CASCADE"))
     with Session(engine) as session:
         yield session

@@ -1,3 +1,6 @@
+from datetime import date
+from typing import Any
+
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -5,7 +8,7 @@ from sqlalchemy import Engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Place
+from app.models import Place, PlaceFact
 
 
 def make_place(osm_type: str = "node", osm_id: int = 1) -> Place:
@@ -67,12 +70,64 @@ def test_same_osm_object_cannot_be_stored_twice(session: Session) -> None:
         session.commit()
 
 
+def make_fact(place_id: int, **changes: Any) -> PlaceFact:  # noqa: ANN401
+    values = {
+        "place_id": place_id,
+        "attribute": "hookah",
+        "value": True,
+        "source_url": "https://example.com",
+        "source_type": None,
+        "confidence": "medium",
+        "checked_at": date(2026, 12, 18),
+        "method": "web_catalog",
+    }
+    return PlaceFact(**(values | changes))
+
+
+@pytest.fixture
+def place_id(session: Session) -> int:
+    place = make_place()
+    session.add(place)
+    session.commit()
+    return place.id
+
+
+def test_a_place_has_one_fact_per_attribute(session: Session, place_id: int) -> None:
+    session.add_all([make_fact(place_id), make_fact(place_id, attribute="wifi")])
+    session.commit()
+    session.expunge_all()
+
+    session.add(make_fact(place_id, value=False))
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"confidence": "sure"}, {"method": "guess"}, {"source_url": None}, {"place_id": 999}],
+)
+def test_broken_facts_are_refused(session: Session, place_id: int, changes: dict[str, Any]) -> None:
+    session.add(make_fact(**({"place_id": place_id} | changes)))
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_facts_go_away_with_their_place(session: Session, place_id: int) -> None:
+    session.add(make_fact(place_id))
+    session.commit()
+
+    session.execute(text("DELETE FROM places"))
+    assert session.scalar(text("SELECT count(*) FROM place_facts")) == 0
+
+
 def test_migration_can_be_undone_and_reapplied(engine: Engine, alembic_config: Config) -> None:
     command.downgrade(alembic_config, "base")
     assert not inspect(engine).has_table("places")
+    assert not inspect(engine).has_table("place_facts")
 
     command.upgrade(alembic_config, "head")
     assert inspect(engine).has_table("places")
+    assert inspect(engine).has_table("place_facts")
 
 
 def test_models_match_the_migrations(engine: Engine, alembic_config: Config) -> None:

@@ -1,8 +1,19 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from geoalchemy2 import Geography, WKBElement
-from sqlalchemy import BigInteger, DateTime, Identity, Index, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Identity,
+    Index,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -43,3 +54,27 @@ class Place(Base):
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PlaceFact(Base):
+    """What a source outside OSM says about a place. The OSM import never touches these rows."""
+
+    __tablename__ = "place_facts"
+    __table_args__ = (
+        CheckConstraint(
+            "confidence IN ('high', 'medium', 'low')", name="ck_place_facts_confidence"
+        ),
+        CheckConstraint("method IN ('web_catalog', 'manual')", name="ck_place_facts_method"),
+    )
+
+    # The primary key allows one fact per place and attribute. It also serves lookups by place.
+    place_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("places.id", ondelete="CASCADE"), primary_key=True
+    )
+    attribute: Mapped[str] = mapped_column(Text, primary_key=True)
+    value: Mapped[bool]
+    source_url: Mapped[str] = mapped_column(Text)
+    source_type: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[str] = mapped_column(Text)
+    checked_at: Mapped[date]
+    method: Mapped[str] = mapped_column(Text)
