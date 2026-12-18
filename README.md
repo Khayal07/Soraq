@@ -9,6 +9,7 @@ parser takes over.
 - [Data report](docs/data-report-01.md): what OpenStreetMap knows about Baku
 - [Attribute report](docs/data-report-03.md): which places are known to have Wi-Fi, outdoor seating, desserts or
   late hours, and how many opening hours can be read
+- [Hookah report](docs/data-report-04.md): which places offer hookah according to the web, and what waits for review
 - [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 64 test queries, plus 10
   holdout queries from a real user
 
@@ -67,19 +68,22 @@ Run everything below from `backend/` with the virtual environment active.
 ```
 alembic upgrade head
 python -m scripts.import_osm
+python -m scripts.import_enrichment
 ```
 
-The import prints a data report. It is safe to run again: known places are updated, not duplicated.
+The second command prints a data report. It is safe to run again: known places are updated, not duplicated.
 The downloaded data is cached in `data/raw/`. The public Overpass server is often busy, so the first
 download may take a few tries; the script waits and retries on its own.
 
-The import never deletes rows. Places that were removed from OpenStreetMap, or that came from an earlier
+The last command adds facts from outside OpenStreetMap, see [Enrichment](#enrichment).
+
+The OpenStreetMap import never deletes rows. Places that were removed from OpenStreetMap, or that came from an earlier
 `--area bbox` run, stay in the table.
 
-After pulling new changes, run both commands again: a new migration may add columns, and the import fills them
-from the cache without downloading anything.
+After pulling new changes, run all three commands again: a new migration may add columns, and the import fills
+them from the cache without downloading anything.
 
-| Option | Effect |
+| Option of `import_osm` | Effect |
 |---|---|
 | `--refresh` | Download again instead of using the cache |
 | `--area bbox` | Use an approximate rectangle instead of the 12 raions of Baku |
@@ -136,8 +140,8 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 | `filters` | What the parser understood |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
 | `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
-| `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place. `hookah` is left out when the hookah lounge category is applied, because the category covers it |
-| `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score` and `match_reasons` |
+| `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
+| `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score`, `match_reasons` and `sources` (for facts from outside OpenStreetMap: `attribute`, `source_url`, `confidence`) |
 | `message` | Set when the request is not a search for a place. `results` is empty then |
 
 ### How results are ranked
@@ -146,9 +150,9 @@ Every place within the radius gets a score, the sum of these points:
 
 - **Distance:** up to 1 point. A place at the search point gets 1, a place at the edge of the radius gets 0.
 - **Attributes that were asked for:** Wi-Fi, outdoor seating, desserts and late night (open after midnight) come
-  from OpenStreetMap tags. A place known to have the attribute gets 2 points, a place known not to have it loses
-  2, and a place nobody knows about gets nothing. Other attributes, such as "quiet", have no data yet and change
-  nothing.
+  from OpenStreetMap tags, hookah from [Enrichment](#enrichment). A place known to have the attribute gets 2
+  points, a place known not to have it loses 2, and a place nobody knows about gets nothing. Other attributes,
+  such as "quiet", have no data yet and change nothing.
 - **Open now, if asked for:** an open place gets 2 points, a place with unknown hours gets nothing, and closed
   places are left out.
 
@@ -158,6 +162,9 @@ distance, then by id.
 
 `match_reasons` lists what earned or cost points, then the distance: `["wifi", "open", "450 m"]`, or
 `["no wifi", "50 m"]`.
+
+**Hookah.** Whoever wants to smoke hookah gets hookah lounges and any other place known to offer it, whatever
+its category. A hookah lounge counts as having hookah unless a stored fact says otherwise.
 
 **Open status.** Every result has `open_status`: `open`, `closed` or `unknown`, read from the `opening_hours`
 tag in Baku time. Only 16% of places have that tag. A missing or unreadable one gives `unknown`, never `closed`.
@@ -176,6 +183,30 @@ in the request is never exceeded. `applied.radius_expanded` says whether the rad
 curl "localhost:8000/api/places/nearby?lat=40.3710&lng=49.8366&radius_m=1000"
 curl "localhost:8000/api/places/nearby?lat=40.3710&lng=49.8366&category=chayxana&limit=5"
 ```
+
+## Enrichment
+
+OpenStreetMap knows only 9 hookah lounges in Baku. More places come from two lists that were collected by hand
+from the web. Each fact is stored with a link to its source, how sure it is and when it was checked. Only the
+fact itself is stored; no text is copied from the sources.
+
+| File in `data/enrichment/` | Content |
+|---|---|
+| `web_hookah_venues.csv` | Venues that offer hookah according to a web page |
+| `lounge_hookah_check.csv` | Places with "lounge" in their OpenStreetMap name, checked one by one |
+| `hookah_matches.csv` | Which venue is which OpenStreetMap place. Written by `match_enrichment`, reviewed by hand |
+| `notes.md` | Notes that are added to the report |
+
+To update the facts, from `backend/`:
+
+1. `python -m scripts.match_enrichment` compares names and streets, writes `hookah_matches.csv` and prints what
+   needs a review. A venue is `matched` only when one place clearly fits. Reviews from before are kept.
+2. Write `accept` or `reject` in the `review` column of the `ambiguous` rows. Until then they are not used.
+   `reject` also works on a `matched` row. Keep the file as UTF-8 with commas.
+3. `python -m scripts.import_enrichment --report ../docs/data-report-04.md` makes the database say the same as the
+   files and rebuilds the report. Running it twice changes nothing.
+
+The facts have their own table, `place_facts`, so a new OpenStreetMap import doesn't touch them.
 
 ## Tests and linting
 
@@ -214,4 +245,4 @@ Notes shown in the report are in `eval/notes.md`.
 ## Data
 
 Place data © OpenStreetMap contributors, available under the
-[Open Database License](https://www.openstreetmap.org/copyright).
+[Open Database License](https://www.openstreetmap.org/copyright). Hookah facts link to their own sources.
