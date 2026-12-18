@@ -233,7 +233,7 @@ def _review_table(rows: Sequence[PlaceRow], pattern: re.Pattern[str]) -> list[st
         link = f"[{osm_id}](https://www.openstreetmap.org/{osm_id})"
         name, matched = row.name or "-", _matching_name(row, pattern)
         label = name if name == matched else f"{name} ({matched})"
-        lines.append(f"| {_escape(label)} | {row.category} | {link} |")
+        lines.append(f"| {escape_cell(label)} | {row.category} | {link} |")
     return lines
 
 
@@ -326,6 +326,6 @@ def _percent(part: int, whole: int) -> str:
     return f"{part / whole:.0%}" if whole else "-"
 
 
-def _escape(text: str) -> str:
+def escape_cell(text: str) -> str:
     """Keep names from breaking the Markdown table."""
     return text.replace("\\", "\\\\").replace("|", "\\|")
