@@ -23,7 +23,7 @@ from app.services.categories import (
 from app.services.filters import Attribute
 from app.services.opening_hours import BAKU, parse_hours
 from app.services.overpass import Area
-from app.services.place_attributes import ATTRIBUTES_WITH_DATA, derive_attributes
+from app.services.place_attributes import OSM_ATTRIBUTES, derive_attributes
 
 _BATCH_SIZE = 500
 _LOUNGE = re.compile("lounge")
@@ -271,7 +271,7 @@ def build_attribute_report(rows: Sequence[PlaceRow]) -> str:
         "| Attribute | From | Yes | No | Unknown |",
         "|---|---|---:|---:|---:|",
     ]
-    for attribute in ATTRIBUTES_WITH_DATA:
+    for attribute in OSM_ATTRIBUTES:
         values = [row.attributes.get(attribute) for row in rows]
         yes, no = values.count(True), values.count(False)
         lines.append(
@@ -283,15 +283,15 @@ def build_attribute_report(rows: Sequence[PlaceRow]) -> str:
         "",
         "Places with the attribute, by category:",
         "",
-        "| Category | Places | " + " | ".join(ATTRIBUTES_WITH_DATA) + " |",
-        "|---|---:|" + "---:|" * len(ATTRIBUTES_WITH_DATA),
+        "| Category | Places | " + " | ".join(OSM_ATTRIBUTES) + " |",
+        "|---|---:|" + "---:|" * len(OSM_ATTRIBUTES),
     ]
     by_category = Counter(row.category for row in rows)
     for category, count in by_category.most_common():
         members = [row for row in rows if row.category == category]
         cells = [
             str(sum(row.attributes.get(attribute) is True for row in members))
-            for attribute in ATTRIBUTES_WITH_DATA
+            for attribute in OSM_ATTRIBUTES
         ]
         lines.append(f"| {category} | {count} | " + " | ".join(cells) + " |")
 

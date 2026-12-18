@@ -91,7 +91,7 @@ def test_response() -> None:
         "not_applied": [{"attribute": "quiet", "reason": "no data yet"}],
         "message": None,
     }
-    added = ("open_status", "attributes", "score", "match_reasons")
+    added = ("open_status", "attributes", "score", "match_reasons", "sources")
     assert [{k: v for k, v in item.items() if k not in added} for item in results] == nearby.json()
     first = results[0]
     assert (first["name"], first["open_status"], first["attributes"]) == ("Çay Evi", "open", {})
@@ -163,8 +163,8 @@ def test_a_name_search_ignores_the_category() -> None:
         ({"open_now": True}, []),
         ({"attributes": ["wifi", "late_night"]}, []),
         ({"attributes": ["quiet", "wifi", "cheap"]}, ["quiet", "cheap"]),
-        ({"categories": ["hookah_lounge"]}, []),  # the category covers "hookah"
-        ({"categories": ["tobacco_shop"], "attributes": ["hookah"]}, ["hookah"]),
+        ({"categories": ["hookah_lounge"]}, []),
+        ({"categories": ["tobacco_shop"], "attributes": ["hookah"]}, []),
     ],
 )
 def test_not_applied(changes: dict[str, Any], expected: list[str]) -> None:

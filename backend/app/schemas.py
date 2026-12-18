@@ -3,6 +3,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.services.categories import Category
+from app.services.enrichment_files import Confidence
 from app.services.filters import Attribute, SearchFilters, clean_text
 from app.services.opening_hours import OpenStatus
 from app.services.query_parser import ParserName
@@ -50,11 +51,20 @@ class SearchRequest(BaseModel):
     limit: Limit = 20
 
 
+class FactSource(BaseModel):
+    """Where an attribute comes from, if not from OSM."""
+
+    attribute: Attribute
+    source_url: str
+    confidence: Confidence
+
+
 class SearchResult(NearbyPlace):
     open_status: OpenStatus
     attributes: dict[Attribute, bool]  # known values only
     score: float
     match_reasons: list[str]
+    sources: list[FactSource]
 
 
 class AppliedFilters(BaseModel):

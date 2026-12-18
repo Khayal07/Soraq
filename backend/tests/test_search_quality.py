@@ -190,23 +190,6 @@ def test_a_category_never_hides_a_named_place(
     assert applied_radius(body) == radius
 
 
-def test_the_hookah_lounge_category_covers_the_hookah_attribute() -> None:
-    use_llm(categories=["hookah_lounge"], attributes=["hookah", "quiet"])
-    body = search("sakit qəlyanxana")
-
-    assert body["applied"]["categories"] == ["hookah_lounge"]
-    assert body["not_applied"] == [{"attribute": "quiet", "reason": "no data yet"}]
-
-
-def test_hookah_is_not_applied_when_the_category_is_not() -> None:
-    # A name search drops the category, so nothing applies "hookah" any more.
-    use_llm(categories=["hookah_lounge"], attributes=["hookah"], name_query="Open Hookah")
-    body = search("Open Hookah")
-
-    assert names(body) == ["Open Hookah"]
-    assert body["not_applied"] == [{"attribute": "hookah", "reason": "no data yet"}]
-
-
 @pytest.mark.parametrize(
     ("name_query", "radius_m", "expected", "radius"),
     [

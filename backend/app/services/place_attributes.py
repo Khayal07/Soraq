@@ -9,13 +9,15 @@ from datetime import date
 from app.services.filters import Attribute
 from app.services.opening_hours import is_late_night
 
-# The attributes that places have data for. The others can be asked for but not applied yet.
-ATTRIBUTES_WITH_DATA = (
+OSM_ATTRIBUTES = (
     Attribute.WIFI,
     Attribute.OUTDOOR_SEATING,
     Attribute.DESSERTS,
     Attribute.LATE_NIGHT,
 )
+# The attributes that places have data for. The others can be asked for but not applied yet.
+# Hookah comes from hookah lounges and from the place_facts table.
+ATTRIBUTES_WITH_DATA = (*OSM_ATTRIBUTES, Attribute.HOOKAH)
 
 _INTERNET_ACCESS = {"wlan": True, "yes": True, "wifi": True, "terminal": True, "no": False}
 _YES_NO = {"yes": True, "no": False}
