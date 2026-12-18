@@ -1,0 +1,44 @@
+osm_type,osm_id,osm_url,name,current_category,searched,has_hookah,confidence,source_url,evidence,lead,checked_at
+node,6271715789,https://www.openstreetmap.org/node/6271715789,1984 PUB Lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+node,12252360701,https://www.openstreetmap.org/node/12252360701,Absheron Lounge (loungekey/priority pass),bar,yes,no,high,https://www.prioritypass.com/lounges/azerbaijan/baku-heydar-aliyev-intl/gyd-absheron-lounge,"Airport business lounge; its Priority Pass listing bans smoking, vaping included.",,2026-12-18
+node,6005402565,https://www.openstreetmap.org/node/6005402565,Billionaire Lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4973543021,https://www.openstreetmap.org/node/4973543021,Hezin lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+node,10537583551,https://www.openstreetmap.org/node/10537583551,Laguna Lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+node,14304591082,https://www.openstreetmap.org/node/14304591082,Magnus Lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+way,154098526,https://www.openstreetmap.org/way/154098526,Millionnaire PUB & Lounge,bar,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4479749001,https://www.openstreetmap.org/node/4479749001,Scalini's Lounge Billiards,bar,yes,unknown,,,,Found the Scalini Italian restaurant and a 'Scallini Lounge' on Bakıxanov St; no hookah information.,2026-12-18
+node,5453776823,https://www.openstreetmap.org/node/5453776823,AA Lounge Karaoke,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,11877036925,https://www.openstreetmap.org/node/11877036925,Bombon Cafe & Lounge,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,8529249447,https://www.openstreetmap.org/node/8529249447,Darçın Lounge,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4645815291,https://www.openstreetmap.org/node/4645815291,East Lounge,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4396623057,https://www.openstreetmap.org/node/4396623057,İnnab Cafe Lounge,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,10707522778,https://www.openstreetmap.org/node/10707522778,Jardin Lounge,cafe,yes,unknown,,,,CityLife lists a 'Le Jardin' tropical lounge / relaxation complex; may be the same place. No hookah information.,2026-12-18
+node,13797647001,https://www.openstreetmap.org/node/13797647001,KƏKOTU (Kekotu Cafe Lounge),cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,5771609855,https://www.openstreetmap.org/node/5771609855,La Villa Lounge,cafe,yes,unknown,,,,Only La Villa Hotel (Hüseyn Arif St) found; the lounge may belong to it.,2026-12-18
+way,1063938355,https://www.openstreetmap.org/way/1063938355,Lounge area,cafe,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,6207504785,https://www.openstreetmap.org/node/6207504785,Minera Lounge,cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,7930974196,https://www.openstreetmap.org/node/7930974196,Nicat Aliyev Lounge,cafe,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,11879112856,https://www.openstreetmap.org/node/11879112856,Papaq Lounge,cafe,yes,unknown,,https://ru.restaurantguru.com/Papaq-Lounge-Masazir-Masazir/menu,,"Chain with several branches (Masazır, Elmlər) on Restaurant Guru; no hookah information found.",2026-12-18
+node,6409324132,https://www.openstreetmap.org/node/6409324132,Qozkimi (Qozkimi Lounge),cafe,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4589642393,https://www.openstreetmap.org/node/4589642393,Terrace lounge,cafe,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,5995925787,https://www.openstreetmap.org/node/5995925787,TERRACE lounge,cafe,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,4881269522,https://www.openstreetmap.org/node/4881269522,"""SHANTI"" karaoke, lounge, cinema",restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,11156852554,https://www.openstreetmap.org/node/11156852554,101 Restaurant & Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,7993298085,https://www.openstreetmap.org/node/7993298085,114 Group Tea & Lounge,restaurant,yes,unknown,,,,"Name may be a variant of 145 Group, which runs several hookah venues (Çay Bağı 145, Passage 145, Malacannes). Not verified.",2026-12-18
+node,13189421684,https://www.openstreetmap.org/node/13189421684,Badam Lounge by Hollywood,restaurant,yes,unknown,,https://citylife.az/place/ru/1539/hollywood,,The Hollywood entertainment brand lists a tea and hookah club at one location. Link to this branch not verified.,2026-12-18
+node,8328363517,https://www.openstreetmap.org/node/8328363517,Confetti Lounge,restaurant,yes,unknown,,https://restaurantguru.com/Confetti-Restaurant-Baku,,Restaurant Guru lists Confetti Restaurant (Əhməd Rəcəbli 57); no hookah information.,2026-12-18
+node,6381161385,https://www.openstreetmap.org/node/6381161385,Court Private Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,5873364385,https://www.openstreetmap.org/node/5873364385,DeCode 13 Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,3254778979,https://www.openstreetmap.org/node/3254778979,Eleven Restaurant & Lounge,restaurant,yes,unknown,,,,"Restaurant and lounge on the 11th floor of Park Inn; event listings found, no hookah information.",2026-12-18
+node,11758459554,https://www.openstreetmap.org/node/11758459554,Golden Rose Lounge,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4485306896,https://www.openstreetmap.org/node/4485306896,Loja Lounge,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,5679199122,https://www.openstreetmap.org/node/5679199122,Manhattan Lounge & Rooms,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,4427993598,https://www.openstreetmap.org/node/4427993598,Naringi cafe&lounge,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,11909316757,https://www.openstreetmap.org/node/11909316757,NUR Lounge Ağ Şəhər,restaurant,yes,unknown,,https://www.fairmont.com/baku/dining/nur-lounge,,"Fairmont's Nur Lounge serves shisha, but it is at Flame Towers, not Ağ Şəhər. Check whether this OSM point is the same venue.",2026-12-18
+node,10087219823,https://www.openstreetmap.org/node/10087219823,Red Door Restaurant & Lounges Bar,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,4796611226,https://www.openstreetmap.org/node/4796611226,Respect Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,9896126921,https://www.openstreetmap.org/node/9896126921,Restart Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,1872612131,https://www.openstreetmap.org/node/1872612131,Şerlok Restoranı \ Sherlock Lounges Buzovna,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
+node,10726723495,https://www.openstreetmap.org/node/10726723495,Sunrise Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,5335256523,https://www.openstreetmap.org/node/5335256523,The House Lounge,restaurant,no,unknown,,,,Not searched: earlier searches found almost nothing for venues like this.,2026-12-18
+node,5416603492,https://www.openstreetmap.org/node/5416603492,V Lounge Baku,restaurant,yes,unknown,,,,No relevant web result.,2026-12-18
