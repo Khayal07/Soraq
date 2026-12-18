@@ -234,6 +234,15 @@ def test_facts_survive_a_new_osm_import(tmp_path: Path, session: Session) -> Non
     assert facts(session) == {1: True, 4: False}
 
 
+def test_the_committed_files_can_be_imported(session: Session) -> None:
+    """A wrong edit in data/enrichment should fail here, not on the next import."""
+    session.add(place(12252360701, "Absheron Lounge (loungekey/priority pass)", "bar", 700))
+    session.commit()
+
+    assert main([]) == 0
+    assert facts(session) == {12252360701: False}  # the other places are not in this database
+
+
 # --- report ---
 
 
