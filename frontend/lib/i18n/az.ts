@@ -45,7 +45,6 @@ export const az: Dictionary = {
     also: "Həm də:",
     theName: "adı",
     directions: "Yol göstər",
-    site: "Sayt",
     call: "Zəng et",
     source: "mənbə",
     oldListing: "köhnə siyahıya görə",

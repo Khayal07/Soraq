@@ -35,7 +35,14 @@ export function Results({ state, onSelect, onSearch }: Props) {
     );
   }
   if (!response) {
-    if (phase === "idle") return <Examples title={t.examplesTitle} onSearch={onSearch} />;
+    if (phase === "idle") {
+      return (
+        <>
+          <Examples title={t.examplesTitle} onSearch={onSearch} />
+          <p className="px-4 text-muted">{t.point.hint}</p>
+        </>
+      );
+    }
     if (phase === "locating") return null; // the line about the search point says what is going on
     return <Loading isSlow={slow} />;
   }

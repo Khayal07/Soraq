@@ -43,7 +43,6 @@ export interface Dictionary {
     also: string;
     theName: string;
     directions: string;
-    site: string;
     call: string;
     source: string;
     oldListing: string;

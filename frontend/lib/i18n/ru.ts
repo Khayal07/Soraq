@@ -47,7 +47,6 @@ export const ru: Dictionary = {
     also: "Ещё:",
     theName: "название",
     directions: "Маршрут",
-    site: "Сайт",
     call: "Позвонить",
     source: "источник",
     oldListing: "по старому списку",

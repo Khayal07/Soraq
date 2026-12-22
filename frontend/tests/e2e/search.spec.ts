@@ -4,6 +4,7 @@ import { unsupported } from "../unit/sample";
 test("search with Enter, with the button and with an example", async ({ page, app, api }) => {
   await page.goto("/");
   expect(api.requests).toHaveLength(0);
+  await expect(page.getByText("Nöqtəni dəyişmək üçün xəritəyə toxun")).toBeVisible();
   await expect(app.box).toHaveAttribute("placeholder", "Nə axtarırsan?");
 
   await app.box.fill("yaxında çayxana");

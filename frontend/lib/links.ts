@@ -24,9 +24,10 @@ export function webLink(raw: string | null): Link | null {
   return { href: url.href, label: url.hostname.replace(/^www\./, "") + path };
 }
 
-/** One tel: link per number. A field often has several, separated by ";" or ",". */
+/** One tel: link per number. A field often has several, separated by ";", "," or just a space. */
 export function phoneLinks(raw: string | null): Link[] {
   return (raw ?? "")
+    .replace(/(\d{7})\s+(?=[+0]\d{6})/g, "$1;")
     .split(/[;,/]/)
     .map((part) => part.trim())
     .filter((part) => PHONE.test(part))
@@ -34,7 +35,7 @@ export function phoneLinks(raw: string | null): Link[] {
       href: `tel:${label.includes("+") ? "+" : ""}${label.replace(/\D/g, "")}`,
       label,
     }))
-    .filter(({ href }) => /\d{3,15}$/.test(href));
+    .filter(({ href }) => /^tel:\+?\d{3,15}$/.test(href));
 }
 
 /** Opens the maps app on phones and the site elsewhere. The person's position is not included. */

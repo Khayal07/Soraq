@@ -84,6 +84,16 @@ describe("phoneLinks", () => {
     expect(phoneLinks("0124989149")[0]?.href).toBe("tel:0124989149");
   });
 
+  it("separates two numbers with only a space between them", () => {
+    expect(phoneLinks("0125384727 0502273010").map(({ href }) => href)).toEqual([
+      "tel:0125384727",
+      "tel:0502273010",
+    ]);
+    expect(phoneLinks("+994125384727 +994502273010")).toHaveLength(2);
+    expect(phoneLinks("+994 12 538 47 27")).toHaveLength(1);
+    expect(phoneLinks("1234567890123456789")).toEqual([]); // no phone number is this long
+  });
+
   it("drops what is not a number", () => {
     expect(phoneLinks(null)).toEqual([]);
     expect(phoneLinks("javascript:alert(1)")).toEqual([]);

@@ -103,7 +103,7 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
 }
 
 const link =
-  "relative inline-flex min-h-11 max-w-full items-center underline decoration-control underline-offset-4 hover:decoration-ink";
+  "relative inline-flex min-h-11 min-w-11 max-w-full items-center underline decoration-control underline-offset-4 hover:decoration-ink";
 
 function OutsideLink({
   href,

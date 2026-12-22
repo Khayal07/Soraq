@@ -42,7 +42,6 @@ export const en: Dictionary = {
     also: "Also:",
     theName: "the name",
     directions: "Directions",
-    site: "Website",
     call: "Call",
     source: "source",
     oldListing: "according to an old listing",

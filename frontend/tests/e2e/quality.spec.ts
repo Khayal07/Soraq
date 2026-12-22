@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, response, test } from "./fixtures";
+import { expect, place, PLACES, response, test } from "./fixtures";
 import { unsupported } from "../unit/sample";
 
 const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -52,9 +52,10 @@ test("works with the keyboard alone, and shows the focus", async ({ page, app })
   expect(await link.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("solid");
 });
 
-test("everything to tap is at least 44 px, and nothing is wider than the screen", async ({ page, app }) => {
+test("everything to tap is at least 44 px, and nothing is wider than the screen", async ({ page, app, api }) => {
+  api.answer = response({ results: [...PLACES, place({ id: 9, name: "Qısa", phone: "112", website: "a.az" })] });
   await page.goto("/?q=x");
-  await expect(app.map.locator("button[aria-pressed]")).toHaveCount(3);
+  await expect(app.map.locator("button[aria-pressed]")).toHaveCount(4);
   // The credits are links inside a sentence, and the title's button covers its whole row.
   const controls = page.locator("header button, header input, main a, .map-panel button");
   for (const control of await controls.all()) {
