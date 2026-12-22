@@ -80,6 +80,7 @@ export interface Dictionary {
     intro: string;
     osm: string;
     overture: string;
+    hookah: string;
     licence: string;
     merged: string;
     method: string;

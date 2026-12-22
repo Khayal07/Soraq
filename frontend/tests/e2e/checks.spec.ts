@@ -119,6 +119,7 @@ test("the credits are one tap away, also while the map is in view", async ({ pag
     "Data from Uberall. Available under CDLA Permissive 2.0.",
     "Data from AllThePlaces. Available under CC0 1.0.",
     "Overture Maps Foundation, overturemaps.org",
+    "Qəlyan barədə məlumatın bir hissəsi veb-səhifələrdəndir",
   ]) {
     await expect(credits.getByRole("main")).toContainText(line);
   }

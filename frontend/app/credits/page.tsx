@@ -60,6 +60,7 @@ export default async function Credits() {
       </section>
 
       <section className="space-y-2">
+        <p>{t.hookah}</p>
         <p>
           {t.merged} <Source href={METHOD}>{t.method}</Source>.
         </p>

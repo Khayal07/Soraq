@@ -26,7 +26,8 @@ Required lines:
 The full text of the CDLA Permissive 2.0 is in
 [licenses/CDLA-Permissive-2.0.txt](licenses/CDLA-Permissive-2.0.txt). Whoever passes on the data has to include it.
 
-The app shows the same sources on its page `/credits`, which is linked from the map and from the end of the list.
+The app names the same sources on its page `/credits`, which is linked from the map and from the end of the list. Only
+the hand checks are missing there, because they are our own.
 Map tiles have their own credit on the map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap.
 
 ## What we leave out

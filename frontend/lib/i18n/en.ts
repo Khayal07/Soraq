@@ -112,6 +112,7 @@ export const en: Dictionary = {
     intro: "What we know about places comes from open data. We put it together.",
     osm: "Most places come from OpenStreetMap, a map made by volunteers.",
     overture: "Places that OpenStreetMap lacks, and some phone numbers and websites, come from the Overture Maps Foundation. It combines these sources:",
+    hookah: "Some of what we know about hookah comes from web pages. The source is shown with the place.",
     licence: "Licence:",
     merged: "The combined data is open too, under the Open Database License. How we put it together is described here:",
     method: "sources and licences",

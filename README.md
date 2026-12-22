@@ -300,6 +300,8 @@ from a [check on real data](docs/overture-check.md):
   `MIN_CONFIDENCE` and `MIN_CONFIDENCE_BY_CATEGORY` in `backend/app/services/overture_rules.py`.
 - **Left out:** places under other licences than we can follow (Foursquare), points shared by 10 or more places, second
   entries for the same place, and kinds of places that we don't cover.
+- **The same place:** the same name within 300 m, a similar one within 100 m, or the same phone and a partly similar name.
+  Sharing only a common word such as "old" or "dönər" isn't enough.
 - **In both sources:** the OpenStreetMap place stays as it is. Only a missing phone or website is taken from Overture.
   Those are kept apart in the column `filled_contacts`, with the place they came from.
 - **Doubtful pairs** are not imported. They are listed in `data/raw/overture_doubtful_<release>.csv`.

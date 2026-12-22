@@ -115,6 +115,7 @@ export const az: Dictionary = {
     intro: "Yerlər haqqında məlumat açıq mənbələrdəndir. Biz onu birləşdirmişik.",
     osm: "Yerlərin çoxu OpenStreetMap-dəndir. Onu könüllülər yaradır.",
     overture: "OpenStreetMap-də olmayan yerlər, bəzi telefon və saytlar Overture Maps Foundation-dandır. O, bu mənbələri birləşdirir:",
+    hookah: "Qəlyan barədə məlumatın bir hissəsi veb-səhifələrdəndir. Mənbə yerin kartında göstərilir.",
     licence: "Lisenziya:",
     merged: "Birləşdirilmiş məlumat da Open Database License ilə açıqdır. Onu necə yığdığımız burada yazılıb:",
     method: "mənbələr və lisenziyalar",
