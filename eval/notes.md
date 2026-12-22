@@ -7,14 +7,18 @@
   one whose prompt was written without seeing any results. Later prompts were revised after earlier failures and
   measured on the same queries. No query from the cases is used as an example in the prompt, and a test checks
   that.
-- **The current prompt (a0ee2bfb) understands names the model doesn't know.** Before, "Malacannes hardadır" was
-  often unsupported. The 11 generated cases for this (5 names, 6 queries that must stay unsupported) were written
-  before the prompt changed. Only the Malacannes query itself was also tried while changing it. All 11 pass. On the
-  64 older dev cases the score stays 61.
-- **The same change broke one brand.** "где ближайший макдональдс" now keeps the Cyrillic name instead of
-  "McDonald's", so the search finds nothing. Starbucks and Burger King in Cyrillic still work. Not fixed yet.
-- **Names that are also words for people are still unreliable**, such as "Qaynana" (mother-in-law), and
-  "anam hardadır" (where is my mother) is read as a search for a place.
+- **The current prompt (a0ee2bfb) understands most names the model doesn't know.** Before, "Malacannes hardadır"
+  was often unsupported. The 11 generated cases for this (5 names, 6 queries that must stay unsupported) were
+  written before the prompt changed. Only the Malacannes query itself was also tried while changing it.
+- **This prompt was run twice, and both runs scored 72 of 75, but not with the same failures.** The first run kept
+  "макдональдс" in Cyrillic and passed all 11 new cases. Then a short list of brand spellings was added in code
+  (`app/services/brands.py`), which fixes that query. In the second run, the one in the table, "Nataxtari harada
+  yerləşir?" came back as unsupported. The prompt was the same, so this is the model varying between runs: a
+  difference of one query means nothing. The holdout went from 8 to 7 of 10 in the same way.
+- **Known gaps, not fixed:**
+  - "anam hardadır" (where is my mother) is read as a search for a place called "anam". It should be unsupported.
+  - Names that are also words for people, such as "Qaynana hardadır" (mother-in-law) and "Kendci hardadi"
+    (villager), often come back as unsupported although both are places in Baku.
 - **The rules went from 81% to 69% only because of the new cases.** They find no names and no unsupported requests
   by design, so they fail all 11. Their answers to the older cases are the same.
 - **Prompt 1188b393 (task 03) added four attributes, driving time, times in words and a hunger rule.**

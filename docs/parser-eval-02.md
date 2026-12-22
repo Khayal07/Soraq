@@ -20,14 +20,18 @@ cases. A run without answers for the holdout cases shows `-` there.
   one whose prompt was written without seeing any results. Later prompts were revised after earlier failures and
   measured on the same queries. No query from the cases is used as an example in the prompt, and a test checks
   that.
-- **The current prompt (a0ee2bfb) understands names the model doesn't know.** Before, "Malacannes hardadır" was
-  often unsupported. The 11 generated cases for this (5 names, 6 queries that must stay unsupported) were written
-  before the prompt changed. Only the Malacannes query itself was also tried while changing it. All 11 pass. On the
-  64 older dev cases the score stays 61.
-- **The same change broke one brand.** "где ближайший макдональдс" now keeps the Cyrillic name instead of
-  "McDonald's", so the search finds nothing. Starbucks and Burger King in Cyrillic still work. Not fixed yet.
-- **Names that are also words for people are still unreliable**, such as "Qaynana" (mother-in-law), and
-  "anam hardadır" (where is my mother) is read as a search for a place.
+- **The current prompt (a0ee2bfb) understands most names the model doesn't know.** Before, "Malacannes hardadır"
+  was often unsupported. The 11 generated cases for this (5 names, 6 queries that must stay unsupported) were
+  written before the prompt changed. Only the Malacannes query itself was also tried while changing it.
+- **This prompt was run twice, and both runs scored 72 of 75, but not with the same failures.** The first run kept
+  "макдональдс" in Cyrillic and passed all 11 new cases. Then a short list of brand spellings was added in code
+  (`app/services/brands.py`), which fixes that query. In the second run, the one in the table, "Nataxtari harada
+  yerləşir?" came back as unsupported. The prompt was the same, so this is the model varying between runs: a
+  difference of one query means nothing. The holdout went from 8 to 7 of 10 in the same way.
+- **Known gaps, not fixed:**
+  - "anam hardadır" (where is my mother) is read as a search for a place called "anam". It should be unsupported.
+  - Names that are also words for people, such as "Qaynana hardadır" (mother-in-law) and "Kendci hardadi"
+    (villager), often come back as unsupported although both are places in Baku.
 - **The rules went from 81% to 69% only because of the new cases.** They find no names and no unsupported requests
   by design, so they fail all 11. Their answers to the older cases are the same.
 - **Prompt 1188b393 (task 03) added four attributes, driving time, times in words and a hunger rule.**
@@ -69,17 +73,17 @@ cases. A run without answers for the holdout cases shows `-` there.
 | **Exact match, seed + generated** | 69% (52/75) | 96% (47/49) | 94% (46/49) | 86% (42/49) | 69% (34/49) | 95% (61/64) | 96% (72/75) |
 | Exact match, seed cases | 81% (17/21) | 100% (21/21) | 95% (20/21) | 95% (20/21) | 76% (16/21) | 100% (21/21) | 100% (21/21) |
 | Exact match, generated cases | 65% (35/54) | 93% (26/28) | 93% (26/28) | 79% (22/28) | 64% (18/28) | 93% (40/43) | 94% (51/54) |
-| **Exact match, holdout cases** | 80% (8/10) | - | 80% (8/10) | - | - | 70% (7/10) | 80% (8/10) |
-| Intent | 84% (63/75) | 100% (49/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) | 100% (64/64) | 100% (75/75) |
+| **Exact match, holdout cases** | 80% (8/10) | - | 80% (8/10) | - | - | 70% (7/10) | 70% (7/10) |
+| Intent | 84% (63/75) | 100% (49/49) | 100% (49/49) | 98% (48/49) | 69% (34/49) | 100% (64/64) | 99% (74/75) |
 | Categories, exact set | 97% (73/75) | 100% (49/49) | 100% (49/49) | 94% (46/49) | 69% (34/49) | 98% (63/64) | 99% (74/75) |
 | Radius, within ±20% | 100% (75/75) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) | 98% (63/64) | 100% (75/75) |
 | Open now | 100% (75/75) | 100% (49/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) | 100% (64/64) | 100% (75/75) |
 | Name | 87% (65/75) | 98% (48/49) | 98% (48/49) | 98% (48/49) | 69% (34/49) | 98% (63/64) | 97% (73/75) |
 | Attributes (not scored) | 81% (61/75) | 100% (49/49) | 100% (49/49) | 100% (49/49) | 69% (34/49) | 100% (64/64) | 100% (75/75) |
 | Attribute precision (not scored) | 100% (5/5) | 100% (16/16) | 100% (16/16) | 100% (16/16) | 100% (10/10) | 100% (21/21) | 100% (21/21) |
-| Latency p50, valid answers only | < 1 ms | 1174 ms | 1235 ms | 1275 ms | 1008 ms | 1024 ms | 1173 ms |
-| Latency p95, valid answers only | < 1 ms | 1601 ms | 1864 ms | 1689 ms | 3564 ms | 1535 ms | 2082 ms |
-| Tokens, input / output | - | 70781 / 1768 | 87373 / 2138 | 63088 / 1777 | 44588 / 1306 | 150504 / 2714 | 194524 / 3086 |
+| Latency p50, valid answers only | < 1 ms | 1174 ms | 1235 ms | 1275 ms | 1008 ms | 1024 ms | 1130 ms |
+| Latency p95, valid answers only | < 1 ms | 1601 ms | 1864 ms | 1689 ms | 3564 ms | 1535 ms | 1692 ms |
+| Tokens, input / output | - | 70781 / 1768 | 87373 / 2138 | 63088 / 1777 | 44588 / 1306 | 150504 / 2714 | 194524 / 3088 |
 | API calls (refused with 429) | - | 49 (0) | 59 (0) | 49 (0) | 49 (0) | 74 (0) | 85 (0) |
 | Cases run | 85 | 49 | 59 | 49 | 49 | 74 | 85 |
 | Without a valid answer | 0 | 0 | 0 | 0 | 15 | 0 | 0 |
@@ -173,9 +177,9 @@ cases. A run without answers for the holdout cases shows `-` there.
 
 | Query | Expected | Got | Note |
 |---|---|---|---|
-| где ближайший макдональдс | name_query: McDonald's | name_query: макдональдс | ru, brand in Cyrillic (generated) |
 | KFC 2 km-dən uzaq olmasın | categories: none | categories: fast_food | az, brand and distance (generated) |
 | Entree coffee shop | name_query: Entree | name_query: None | en, brand and type (generated) |
+| Nataxtari harada yerləşir? | intent: search, name_query: Nataxtari | intent: unsupported, name_query: None | az, an unfamiliar name (generated) |
 
 ## Failed holdout cases: fallback
 
@@ -204,4 +208,5 @@ cases. A run without answers for the holdout cases shows `-` there.
 | Query | Expected | Got | Note |
 |---|---|---|---|
 | sevgilimle harda otura bilerik? yemek ve cay | categories: restaurant, cafe | categories: restaurant, chayxana | az, occasion: date (holdout) |
-| yaxinlarda napaleon tortu veren yer var? | categories: cafe, name_query: None | categories: cafe, coffee_shop, name_query: Napaleon | az, specific dish (holdout) |
+| qizlarla harda oturub kofe ice bilerik? aestetic yer olsun post paylasaciyiq | categories: coffee_shop | categories: coffee_shop, cafe | az + en, vibe: aesthetic (holdout) |
+| yaxinlarda napaleon tortu veren yer var? | categories: cafe, name_query: None | categories: cafe, coffee_shop, name_query: Napoleon | az, specific dish (holdout) |
