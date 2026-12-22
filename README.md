@@ -10,7 +10,7 @@ parser takes over.
 - [Attribute report](docs/data-report-03.md): which places are known to have Wi-Fi, outdoor seating, desserts or
   late hours, and how many opening hours can be read
 - [Hookah report](docs/data-report-04.md): which places offer hookah according to the web, and what waits for review
-- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 64 test queries, plus 10
+- [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 75 test queries, plus 10
   holdout queries from a real user
 
 ## Setup
