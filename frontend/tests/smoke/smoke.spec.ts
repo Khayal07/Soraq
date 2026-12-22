@@ -23,6 +23,20 @@ for (const [query, chip] of [
   });
 }
 
+test("every place nobody checked is marked, on its card or once for the whole list", async ({ page }) => {
+  for (const query of ["yaxında çayxana", "indi açıq bar"]) {
+    const { results } = await search(page, query);
+    const unconfirmed = results.filter(({ confirmed }) => !confirmed).length;
+    expect(results.length).toBeGreaterThanOrEqual(5);
+    await expect(page.locator("main ol > li")).toHaveCount(results.length);
+    const isWholeList = unconfirmed === results.length;
+    await expect(page.getByText("Bu yerlər son vaxtlar yoxlanmayıb")).toHaveCount(isWholeList ? 1 : 0);
+    await expect(page.getByText("Son vaxtlar yoxlanmayıb", { exact: true })).toHaveCount(
+      isWholeList ? 0 : unconfirmed,
+    );
+  }
+});
+
 test("a query without anything to search for shows no places", async ({ page }) => {
   const { not_searched } = await search(page, "hava necədir");
   expect(not_searched).toBe("not_understood");

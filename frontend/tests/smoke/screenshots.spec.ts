@@ -24,7 +24,7 @@ for (const { name, query, isSelected } of SHOTS) {
           await rows.nth(1).waitFor();
           if (isSelected) await rows.nth(1).getByRole("button").first().click();
           await page.evaluate(() => window.scrollTo(0, 0));
-          await expect.poll(() => tiles.length).toBeGreaterThan(4);
+          await expect.poll(() => tiles.length).toBeGreaterThan(3); // a phone needs only four
           await page.waitForLoadState("networkidle");
           await page.waitForTimeout(1500); // names on the map fade in
           await page.screenshot({ path: `../docs/screenshots/${name}-${device}-${colorScheme}.png` });
