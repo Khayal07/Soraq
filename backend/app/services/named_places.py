@@ -1,4 +1,4 @@
-"""Second chance for "where is X" when the parser finds it unsupported.
+"""Second chance for "where is X" when the parser finds it unsupported or finds nothing in it.
 
 The parser can't know every small place, but the database does. Only the whole name counts, so
 that "where is my phone" doesn't turn into a search.

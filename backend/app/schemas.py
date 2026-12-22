@@ -82,11 +82,17 @@ class NotApplied(BaseModel):
     reason: Literal["no data yet"]
 
 
+# unsupported: not about places to eat, drink or smoke. not_understood: the rules found nothing
+# to search for, which happens only when the LLM is off or fails.
+NotSearched = Literal["unsupported", "not_understood"]
+
+
 class SearchResponse(BaseModel):
     query: str
     filters: SearchFilters
     parser: ParserName
-    applied: AppliedFilters | None  # null if the request is unsupported and no search was made
+    not_searched: NotSearched | None  # why no search was made, null if one was
+    applied: AppliedFilters | None  # null if no search was made
     not_applied: list[NotApplied]
     message: str | None
     results: list[SearchResult]

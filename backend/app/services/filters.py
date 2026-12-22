@@ -86,3 +86,7 @@ class SearchFilters(BaseModel):
         self.attributes = tuple(dict.fromkeys(attributes))
         self.name_query = self.name_query or None
         return self
+
+    def says_what_or_where(self) -> bool:
+        """False if nothing narrows the search down. "Open now" alone doesn't."""
+        return bool(self.categories or self.attributes or self.name_query or self.radius_m)

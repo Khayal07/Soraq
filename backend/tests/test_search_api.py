@@ -79,6 +79,7 @@ def test_response() -> None:
             "name_query": None,
         },
         "parser": "llm",
+        "not_searched": None,
         # Only one çayxana within 1 km, so the radius grew to 3 km and then to 10 km.
         "applied": {
             "categories": ["chayxana"],

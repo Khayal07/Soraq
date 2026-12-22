@@ -8,17 +8,22 @@ from fastapi.concurrency import run_in_threadpool
 
 from app.config import get_settings
 from app.db import SessionDep
-from app.schemas import AppliedFilters, NotApplied, SearchRequest, SearchResponse
+from app.schemas import AppliedFilters, NotApplied, NotSearched, SearchRequest, SearchResponse
 from app.services.named_places import find_named_place
-from app.services.query_parser import QueryParser, create_llm_client
+from app.services.query_parser import ParseResult, QueryParser, create_llm_client
 from app.services.search import run_search
 
 router = APIRouter(prefix="/api")
 
-UNSUPPORTED_MESSAGE = (
-    "I can only search for places to eat, drink and smoke in Baku. "
-    'Try something like "quiet çayxana nearby".'
-)
+MESSAGES: dict[NotSearched, str] = {
+    "unsupported": (
+        "I can only search for places to eat, drink and smoke in Baku. "
+        'Try something like "quiet çayxana nearby".'
+    ),
+    "not_understood": (
+        'I did not understand what to look for. Name a kind of place, for example "çayxana nearby".'
+    ),
+}
 
 
 @lru_cache
@@ -32,6 +37,16 @@ def get_now() -> datetime:
     return datetime.now(UTC)
 
 
+def _reason_not_to_search(parsed: ParseResult) -> NotSearched | None:
+    if parsed.filters.intent == "unsupported":
+        return "unsupported"
+    # The rules always say "search". Without anything to search for, the nearest places would look
+    # like an answer to a question that nobody understood.
+    if parsed.parser == "fallback" and not parsed.filters.says_what_or_where():
+        return "not_understood"
+    return None
+
+
 @router.post("/search", response_model=SearchResponse)
 async def search(
     request: SearchRequest,
@@ -41,12 +56,18 @@ async def search(
 ) -> dict[str, Any]:
     parsed = await parser.parse(request.query)
     filters = parsed.filters
-    if filters.intent == "unsupported":
-        filters = await run_in_threadpool(find_named_place, session, request.query) or filters
-    response = {"query": request.query, "filters": filters, "parser": parsed.parser}
-    if filters.intent == "unsupported":
+    reason = _reason_not_to_search(parsed)
+    if reason and (named := await run_in_threadpool(find_named_place, session, request.query)):
+        filters, reason = named, None
+    response = {
+        "query": request.query,
+        "filters": filters,
+        "parser": parsed.parser,
+        "not_searched": reason,
+    }
+    if reason:
         nothing = {"applied": None, "not_applied": [], "results": []}
-        return response | nothing | {"message": UNSUPPORTED_MESSAGE}
+        return response | nothing | {"message": MESSAGES[reason]}
 
     outcome = await run_in_threadpool(
         run_search, session, filters, request.lat, request.lng, request.limit, now
