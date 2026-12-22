@@ -28,10 +28,14 @@ cases. A run without answers for the holdout cases shows `-` there.
   (`app/services/brands.py`), which fixes that query. In the second run, the one in the table, "Nataxtari harada
   yerləşir?" came back as unsupported. The prompt was the same, so this is the model varying between runs: a
   difference of one query means nothing. The holdout went from 8 to 7 of 10 in the same way.
-- **Known gaps, not fixed:**
+- **Known gaps of the parser, not fixed.** When the parser finds "where is X" unsupported, the search API looks X
+  up in the database (`app/services/named_places.py`), which covers most of the second gap. This eval measures the
+  parser alone.
   - "anam hardadır" (where is my mother) is read as a search for a place called "anam". It should be unsupported.
   - Names that are also words for people, such as "Qaynana hardadır" (mother-in-law) and "Kendci hardadi"
     (villager), often come back as unsupported although both are places in Baku.
+    "Qaynana hardadır" is sometimes also read as a search for a çayxana without a name, which the lookup
+    doesn't catch.
 - **The rules went from 81% to 69% only because of the new cases.** They find no names and no unsupported requests
   by design, so they fail all 11. Their answers to the older cases are the same.
 - **Prompt 1188b393 (task 03) added four attributes, driving time, times in words and a hunger rule.**
@@ -42,8 +46,9 @@ cases. A run without answers for the holdout cases shows `-` there.
 - **Prompt 3fa480d5 scored one query lower than 19d59650, on purpose.** The earlier prompt took "qəlyanaltı" (a
   snack) for "qəlyan" (hookah). Fixing it made "acmışam, yaxında fast food" come back with an invented
   `open_now`, fixed again by prompt 1188b393.
-- **One or two borderline queries change with almost any edit of the prompt.** Differences that small between two
-  prompts say little.
+- **Results vary by 1-2 queries between identical runs**, with the same prompt, model and settings (temperature 0).
+  One or two borderline queries also change with almost any edit of the prompt. Differences that small between two
+  runs or two prompts say little.
 - **The generated cases have not been reviewed by a person yet.** The seed cases were written by hand.
 - **The holdout cases are no longer fully blind.** They came after prompt 3fa480d5 and were never tuned on, but
   task 03 added the attributes study_friendly, group_friendly, board_games and desserts because the holdout
