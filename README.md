@@ -14,6 +14,8 @@ More [screenshots](docs/screenshots/): phone and desktop, light and dark.
 - [Attribute report](docs/data-report-03.md): which places are known to have Wi-Fi, outdoor seating, desserts or
   late hours, and how many opening hours can be read
 - [Hookah report](docs/data-report-04.md): which places offer hookah according to the web, and what waits for review
+- [Report on both sources](docs/data-report-06.md): what Overture Maps adds, and how many places are confirmed.
+  The [check before the import](docs/overture-check.md) explains why its places count as unconfirmed
 - [Parser evaluation](docs/parser-eval-02.md): how well the LLM and the rules understand 75 test queries, plus 10
   holdout queries from a real user
 
@@ -77,20 +79,26 @@ Run everything below from `backend/` with the virtual environment active.
 ```
 alembic upgrade head
 python -m scripts.import_osm
+python -m scripts.import_overture
 python -m scripts.import_enrichment
+python -m scripts.import_checks
 ```
 
-The second command prints a data report. It is safe to run again: known places are updated, not duplicated.
-The downloaded data is cached in `data/raw/`. The public Overpass server is often busy, so the first
-download may take a few tries; the script waits and retries on its own.
+| Script | What it does |
+|---|---|
+| `import_osm` | Places from OpenStreetMap |
+| `import_overture` | Places that OpenStreetMap lacks, from [Overture Maps](https://overturemaps.org), see [Two sources](#two-sources) |
+| `import_enrichment` | Facts about hookah, see [Enrichment](#enrichment) |
+| `import_checks` | Places that a person has checked, see [Hand checks](#hand-checks) |
 
-The last command adds facts from outside OpenStreetMap, see [Enrichment](#enrichment).
+All of them are safe to run again: known places are updated, not duplicated, and none of them undoes the work of
+another. The first two print a data report. Downloads are cached in `data/raw/`. The public Overpass server is
+often busy, so the first download may take a few tries; the script waits and retries on its own.
 
 The OpenStreetMap import never deletes rows. Places that were removed from OpenStreetMap, or that came from an earlier
 `--area bbox` run, stay in the table.
 
-After pulling new changes, run all three commands again: a new migration may add columns, and the import fills
-them from the cache without downloading anything.
+After pulling new changes, run all commands again: a new migration may add columns, and the imports fill them.
 
 | Option of `import_osm` | Effect |
 |---|---|
@@ -98,6 +106,12 @@ them from the cache without downloading anything.
 | `--area bbox` | Use an approximate rectangle instead of the 12 raions of Baku |
 | `--report PATH` | Also save the report to a file, replacing it. `docs/data-report-01.md` has hand-written notes, so use another path |
 | `--attribute-report PATH` | Save the attribute report to a file, replacing it. `docs/data-report-03.md` has hand-written notes too |
+
+| Option of `import_overture` | Effect |
+|---|---|
+| `--release NAME` | Use this release, for example `2026-12-16.0`, instead of the newest. Overture keeps only the last two online |
+| `--report PATH` | Also save the report to a file, replacing it. `docs/data-report-06.md` has hand-written notes, so use another path |
+| `--force` | Go on even if more than half of the Overture places would be removed. Without it the import stops, because that is usually a broken download |
 
 **4. Connect an LLM** (optional)
 
@@ -151,7 +165,7 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 | `not_searched` | Why no search was made: `unsupported` (not about places to eat, drink or smoke) or `not_understood` (the rules found no category, name, attribute, distance or "open now", and no place has the name that was asked for). `null` if a search was made |
 | `applied` | The filters used: `categories`, `radius_m` (the radius actually used, `null` if all of Baku was searched), `radius_expanded`, `whole_city` (`true` if all of Baku was searched), `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
 | `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
-| `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score`, `match_reasons` and `sources` (for facts from outside OpenStreetMap: `attribute`, `source_url`, `confidence`) |
+| `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score`, `match_reasons`, `sources` (for facts from the web: `attribute`, `source_url`, `confidence`), `source` (`osm` or `overture`), and `confirmed`, `confirmed_at` and `confirmed_by`, see [Confirmed places](#confirmed-places) |
 | `message` | Set when no search was made. `results` is empty and `applied` is `null` then |
 
 ### How results are ranked
@@ -160,6 +174,10 @@ Every place within the radius gets a score, the sum of these points:
 
 - **Distance:** up to 1 point. A place at the search point gets 1, a place at the edge of the radius gets 0.
   When all of Baku was searched, distance gives no points.
+- **Unconfirmed places** count as 300 m further away than they are, but never as more than 30% of the radius. That is
+  0.3 points at 1 km and 0.1 points at 3 km. So a confirmed place up to 300 m further away comes first, and one at the
+  other end of the radius doesn't. 300 m is a walk of about four minutes, which seems a fair price for not standing in
+  front of a closed door. In all of Baku there is no such penalty.
 - **Attributes that were asked for:** Wi-Fi, outdoor seating, desserts and late night (open after midnight) come
   from OpenStreetMap tags, hookah from [Enrichment](#enrichment). A place known to have the attribute gets 2
   points, a place known not to have it loses 2, and a place nobody knows about gets nothing. Other attributes,
@@ -167,20 +185,33 @@ Every place within the radius gets a score, the sum of these points:
 - **Open now, if asked for:** an open place gets 2 points, a place with unknown hours gets nothing, and closed
   places are left out.
 
-One match is worth more than any difference in distance. So a place that matches more of the request comes
+One match is worth more than any difference in distance, also with the penalty. So a place that matches more of the request comes
 first, and among places that match equally, the closer one wins. Places with the same score are ordered by
 distance, then by id.
 
 `match_reasons` lists what earned or cost points, then the distance: `["wifi", "open", "450 m"]`, or
-`["no wifi", "50 m"]`.
+`["no wifi", "unconfirmed", "50 m"]`.
+
+#### Confirmed places
+
+Places close, and open data notices it late. So each result says whether there is a sign that it still exists:
+
+| `confirmed_by` | `confirmed` | Meaning |
+|---|---|---|
+| `hand_check` | `true` | A person found it open in the last 12 months |
+| `osm_edit` | `true` | Somebody edited it in OpenStreetMap in the last 3 years. Weaker: the edit may be about anything |
+| `null` | `false` | Neither. That includes every Overture place without a hand check |
+
+`confirmed_at` is the date of the check or the edit. Places that a person found closed never appear, however long
+ago that was.
 
 **Hookah.** Whoever wants to smoke hookah gets hookah lounges and any other place known to offer it, whatever
 its category. A hookah lounge counts as having hookah unless a stored fact says otherwise.
 
 **Open status.** Every result has `open_status`: `open`, `closed` or `unknown`, read from the `opening_hours`
-tag in Baku time. Only 16% of places have that tag. A missing or unreadable one gives `unknown`, never `closed`.
+tag in Baku time. Only 16% of the OpenStreetMap places have that tag, and Overture has no hours at all. A missing or unreadable one gives `unknown`, never `closed`.
 
-**A wider radius.** If the request names no distance and fewer than 3 places are found within 1 km, the search
+**A wider radius.** If the request names no distance and fewer than 5 places are found within 1 km, the search
 tries 3 km, then 10 km. A search for a name, such as "KFC", widens only when nothing is found, and after 10 km it
 looks in all of Baku. A distance given in the request is never exceeded. `applied` says what was searched:
 
@@ -235,6 +266,9 @@ The browser only talks to the Next.js server, which passes searches on to the AP
 - **Tea glasses:** each place is an armudu, a Baku tea glass. A full one is open, a plain tinted one has unknown
   hours, and an empty one with a saucer on top is closed. A tap on a glass that overlaps others zooms in until it
   stands free.
+- **Checked or not:** a place without any recent sign of life says "Son vaxtlar yoxlanmayıb" ("Not checked
+  recently"). If that is true for the whole list, the list says it once. A place that a person checked shows
+  "Yoxlanılıb" and the month. A recent edit in OpenStreetMap shows neither.
 - **Languages:** Azerbaijani, Russian and English. The texts are in `frontend/lib/i18n/`.
 - **Themes:** light and dark, following the system.
 
@@ -256,6 +290,35 @@ shown on it. The style is our own: `frontend/lib/map-style.ts`.
 
 `frontend/lib/api/schema.ts` is generated. After a change to the API, run `npm run api-types` while the API is
 running. A new category or attribute is then a type error until it has a text in all three languages.
+
+## Two sources
+
+OpenStreetMap is the main source. Overture Maps adds places that it lacks, mostly from Facebook pages. The rules come
+from a [check on real data](docs/overture-check.md):
+
+- **How sure Overture must be:** 0.5 for çayxanas and hookah lounges, 0.7 for the rest. The values are in
+  `MIN_CONFIDENCE` and `MIN_CONFIDENCE_BY_CATEGORY` in `backend/app/services/overture_rules.py`.
+- **Left out:** places under other licences than we can follow (Foursquare), points shared by 10 or more places, second
+  entries for the same place, and kinds of places that we don't cover.
+- **In both sources:** the OpenStreetMap place stays as it is. Only a missing phone or website is taken from Overture.
+  Those are kept apart in the column `filled_contacts`, with the place they came from.
+- **Doubtful pairs** are not imported. They are listed in `data/raw/overture_doubtful_<release>.csv`.
+- **Gone from a newer release:** the place is removed, unless it has a hand check or a stored fact.
+
+## Hand checks
+
+`data/enrichment/place_checks.csv` says which places a person has seen open or closed. To add some, from `backend/`:
+
+1. List what nobody has checked, unconfirmed places first:
+   `python -m scripts.list_unchecked --lat 40.3757 --lng 49.8427 --radius-m 600 --category chayxana`.
+   Leave out `--category` for all kinds. The list goes to `data/raw/unchecked.csv`, with phone, links and distance.
+2. Fill in `status` (`open` or `closed`), `checked_at` (like `2026-12-22`) and, if you like, `note`. Rows without a
+   status are skipped.
+3. Copy the filled-in rows to `place_checks.csv`. The extra columns may stay. Keep the file as UTF-8 with commas.
+4. `python -m scripts.import_checks` makes the database say the same as the file. A mistake is reported with its line,
+   and then nothing changes.
+
+The file is public, so don't write down who checked a place.
 
 ## Enrichment
 
@@ -279,7 +342,7 @@ To update the facts, from `backend/`:
 3. `python -m scripts.import_enrichment --report ../docs/data-report-04.md` makes the database say the same as the
    files and rebuilds the report. Running it twice changes nothing.
 
-The facts have their own table, `place_facts`, so a new OpenStreetMap import doesn't touch them.
+The facts have their own table, `place_facts`, so the imports of places don't touch them.
 
 ## Tests and linting
 
@@ -335,7 +398,8 @@ Notes shown in the report are in `eval/notes.md`.
 
 ## Data
 
-Place data © OpenStreetMap contributors, available under the
-[Open Database License](https://www.openstreetmap.org/copyright). Hookah facts link to their own sources.
+Place data © OpenStreetMap contributors and Overture Maps Foundation, available under the
+[Open Database License](https://www.openstreetmap.org/copyright). All sources, their licences and the required
+credits are in [DATA_LICENSES.md](DATA_LICENSES.md). Hookah facts link to their own sources.
 Map tiles by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), data from
 OpenStreetMap.

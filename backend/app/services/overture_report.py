@@ -40,6 +40,9 @@ def build_overture_report(
     )
     places = session.execute(query).mappings().all()
     osm = [place for place in places if place["source"] == "osm"]
+    used = [*selection.new, *(candidate for candidate, _ in selection.same)]
+    # Every one of them needs its line in DATA_LICENSES.md and on the credits page.
+    datasets = sorted({f"{item.place.dataset} ({item.place.license})" for item in used})
     with_phone = sum(place["phone"] is not None for place in osm)
     return "\n".join(
         [
@@ -49,6 +52,7 @@ def build_overture_report(
             f"- Written on: {at.date()}",
             "- Sources: © OpenStreetMap contributors, ODbL; Overture Maps Foundation, see "
             "[DATA_LICENSES.md](../DATA_LICENSES.md)",
+            f"- Overture's own sources in use: {', '.join(datasets) or 'none'}",
             "- Places that a person found closed are not counted",
             "",
             "## Baku",

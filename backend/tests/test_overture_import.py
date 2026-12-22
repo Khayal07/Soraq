@@ -446,4 +446,5 @@ def test_command_line_import(session: Session, tmp_path: Path) -> None:
     assert "| Already known from OpenStreetMap | 1 |" in report
     assert "| Phone | 0 | 1 |" in report
     assert "© OpenStreetMap contributors" in report
+    assert "own sources in use: meta (CDLA-Permissive-2.0)" in report
     assert (tmp_path / f"overture_doubtful_{RELEASE}.csv").exists()
