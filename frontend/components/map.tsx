@@ -22,7 +22,7 @@ const LIMITS: [[number, number], [number, number]] = [
   [51.1, 41],
 ];
 /** Room for the glasses, which stand on top of their points, and for the zoom buttons. */
-const PADDING = { top: 60, right: 60, bottom: 40, left: 36 };
+const PADDING = { top: 60, right: 84, bottom: 40, left: 36 };
 /** A selected place closer to the edge than this is moved to the center. */
 const EDGE = 20;
 const GLASS_HEIGHT = 40;

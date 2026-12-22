@@ -9,7 +9,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   workers: 5,
   reporter: [["list"]],
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+    // The map moves at once, so no test has to guess how long it takes.
+    contextOptions: { reducedMotion: "reduce" },
+  },
   projects: [
     {
       name: "phone",

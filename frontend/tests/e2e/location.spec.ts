@@ -70,7 +70,6 @@ test("the search point is never hidden, and doesn't block the glass below it", a
   api.answer = response({ results: [place({ name: "Tam burada", lat: 40.3709, lng: 49.8366 })] });
   await page.goto("/?q=x");
   await expect(app.marker("Tam burada")).toBeVisible();
-  await page.waitForTimeout(700);
   const ring = (await page.getByTestId("point").boundingBox())!;
   const order = (selector: string) =>
     page.locator(selector).evaluate((element) => Number(element.closest<HTMLElement>(".maplibregl-marker")!.style.zIndex));
@@ -83,7 +82,7 @@ test("the search point is never hidden, and doesn't block the glass below it", a
 test("a tap on the map moves the point and repeats the search", async ({ page, app, api }) => {
   await page.goto("/?q=bar");
   await expect(app.map.locator("button[aria-pressed]")).toHaveCount(3);
-  await page.waitForTimeout(700); // the map has moved to the places
+  await expect(app.marker("Buta")).toBeInViewport();
   await app.tapMap(0.1, 0.3);
   await expect(page.getByText("xəritədə seçdiyin yer")).toBeVisible();
   await expect.poll(() => api.requests.length).toBe(2);

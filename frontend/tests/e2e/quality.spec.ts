@@ -84,8 +84,8 @@ test("the search works before the map code arrives", async ({ page, app }) => {
   await page.unrouteAll();
   await page.route("**/api/search", (route) => route.fulfill({ json: response() }));
   // Only the scripts that the page itself starts with may load.
+  const html = await (await page.request.get("/")).text();
   await page.route("**/_next/static/chunks/*.js", async (route) => {
-    const html = await (await page.request.get("/")).text();
     const isInitial = html.includes(new URL(route.request().url()).pathname);
     if (isInitial) await route.continue();
   });

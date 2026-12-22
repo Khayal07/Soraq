@@ -97,6 +97,19 @@ test("on a phone the map stays in view while the list scrolls", async ({ page, a
   }
 });
 
+test("no glass lies under the zoom buttons", async ({ page, app, api }) => {
+  api.answer = response({ results: [place({ name: "Uzaq", lat: 40.4453, lng: 49.9425 })] });
+  await page.goto("/?q=x");
+  const zoom = (await app.map.getByRole("button", { name: "Yaxınlaşdır" }).boundingBox())!;
+  await expect(app.marker("Uzaq")).toBeInViewport();
+  await expect
+    .poll(async () => {
+      const glass = (await app.marker("Uzaq").boundingBox())!;
+      return glass.x + glass.width;
+    })
+    .toBeLessThanOrEqual(zoom.x);
+});
+
 test("a marker never moves the search point", async ({ page, app, api }) => {
   await page.goto("/?q=x");
   await app.marker("Buta").click();
