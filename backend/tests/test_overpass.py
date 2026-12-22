@@ -54,7 +54,7 @@ def test_raions_query_asks_for_nodes_and_ways_in_every_raion() -> None:
     assert all(str(3_600_000_000 + relation) in query for relation in BAKU_RAIONS)
     assert 'nw["amenity"~"^(cafe|restaurant|fast_food|bar|pub|hookah_lounge)$"](area.baku)' in query
     assert 'nw["shop"~"^(tobacco|e-cigarette)$"](area.baku)' in query
-    assert "out center" in query
+    assert "out meta center" in query  # meta: the date of the last edit
 
 
 def test_bbox_query_uses_the_fallback_box() -> None:

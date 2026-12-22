@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -79,6 +79,13 @@ def test_attributes_come_from_the_tags() -> None:
     [row], _ = parse_elements([node(1, **tags)], week_start=date(2026, 12, 14))
 
     assert row.attributes == {"wifi": True, "desserts": True, "late_night": True}
+
+
+def test_the_last_edit_comes_from_the_object() -> None:
+    [row], _ = parse_elements([node(1) | {"timestamp": "2023-06-25T14:27:31Z"}])
+
+    assert row.edited_at == datetime(2023, 6, 25, 14, 27, 31, tzinfo=UTC)
+    assert parse_elements([node(1)])[0][0].edited_at is None
 
 
 def test_way_uses_its_center() -> None:
@@ -173,6 +180,32 @@ def test_attributes_are_stored_and_updated(session: Session) -> None:
     import_elements(session, node(1))
 
     assert session.scalars(select(Place)).one().attributes == {}
+
+
+def test_an_import_leaves_other_sources_and_filled_contacts_alone(session: Session) -> None:
+    import_elements(session, node(1, name="Buta"))
+    filled = {"phone": {"value": "123", "source": "overture", "source_id": "a"}}
+    session.scalars(select(Place)).one().filled_contacts = filled
+    session.add(
+        Place(
+            source="overture",
+            source_id="b",
+            name="Tuqay",
+            category="chayxana",
+            raw_tags={},
+            geom="SRID=4326;POINT(49.8366 40.3710)",
+        )
+    )
+    session.commit()
+    session.expunge_all()
+
+    import_elements(session, node(1, name="Buta Kafe") | {"timestamp": "2026-12-01T00:00:00Z"})
+
+    osm, overture = session.scalars(select(Place).order_by(Place.id))
+    assert (osm.source, osm.source_id, osm.name) == ("osm", "node/1", "Buta Kafe")
+    assert osm.source_updated_at == datetime(2026, 12, 1, tzinfo=UTC)
+    assert osm.filled_contacts == filled
+    assert (overture.source, overture.name) == ("overture", "Tuqay")
 
 
 def test_coordinates_are_stored_in_the_right_order(session: Session) -> None:

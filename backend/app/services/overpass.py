@@ -69,7 +69,7 @@ def build_query(area: Area) -> str:
         f"[out:json][timeout:120];{setup}"
         f'(nw["amenity"~"^({_AMENITIES})$"]{where};'
         f'nw["shop"~"^({_SHOPS})$"]{where};);'
-        "out center;"
+        "out meta center;"  # meta: the date of the last edit
     )
 
 

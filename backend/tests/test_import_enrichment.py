@@ -201,7 +201,7 @@ def test_a_way_is_not_a_node_with_the_same_number(tmp_path: Path, session: Sessi
     assert facts(session) == {4: False}
 
     way = place(1, "Xurma", "bar", 100)
-    way.osm_type = "way"
+    way.osm_type, way.source_id = "way", "way/1"
     session.add(way)
     session.commit()
     run(tmp_path)

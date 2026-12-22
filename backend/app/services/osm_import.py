@@ -47,6 +47,7 @@ class PlaceRow:
     phone: str | None
     website: str | None
     attributes: dict[Attribute, bool]
+    edited_at: datetime | None  # the last edit in OSM
 
 
 def parse_elements(
@@ -91,6 +92,7 @@ def _to_row(element: Mapping[str, Any], lat: float, lng: float, week_start: date
         phone=_first(tags, "phone", "contact:phone", "contact:mobile"),
         website=_first(tags, "website", "contact:website", "url"),
         attributes=derive_attributes(tags, week_start),
+        edited_at=datetime.fromisoformat(element["timestamp"]) if "timestamp" in element else None,
     )
 
 
@@ -109,23 +111,29 @@ def _address(tags: Mapping[str, str]) -> str | None:
 
 
 def upsert_places(session: Session, rows: Sequence[PlaceRow]) -> None:
-    """Insert new places and update known ones, matched by OSM type and id. Does not commit."""
+    """Insert new places and update known ones, matched by OSM type and id. Does not commit.
+
+    Places from other sources and `filled_contacts` are not touched.
+    """
     for batch in batched(rows, _BATCH_SIZE):
         statement = insert(Place).values([_to_values(row) for row in batch])
         updates = {
             column: statement.excluded[column]
             for column in _to_values(batch[0])
-            if column not in ("osm_type", "osm_id")
+            if column not in ("source", "source_id", "osm_type", "osm_id")
         }
         session.execute(
             statement.on_conflict_do_update(
-                index_elements=["osm_type", "osm_id"], set_=updates | {"updated_at": func.now()}
+                index_elements=["source", "source_id"], set_=updates | {"updated_at": func.now()}
             )
         )
 
 
 def _to_values(row: PlaceRow) -> dict[str, Any]:
     return {
+        "source": "osm",
+        "source_id": f"{row.osm_type}/{row.osm_id}",
+        "source_updated_at": row.edited_at,
         "osm_type": row.osm_type,
         "osm_id": row.osm_id,
         "name": row.name,

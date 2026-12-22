@@ -16,6 +16,8 @@ client = TestClient(app)
 def place(osm_id: int, name: str | None, category: str, meters_north: float, **extra: Any) -> Place:  # noqa: ANN401
     lat = LAT + meters_north / METERS_PER_DEGREE_LAT
     return Place(
+        source="osm",
+        source_id=f"node/{osm_id}",
         osm_type="node",
         osm_id=osm_id,
         name=name,

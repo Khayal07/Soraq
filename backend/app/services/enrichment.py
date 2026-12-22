@@ -32,7 +32,7 @@ def load_osm_places(session: Session) -> list[OsmPlace]:
     columns = (Place.osm_type, Place.osm_id, Place.name, Place.category)
     names = (Place.name, Place.name_az, Place.name_ru, Place.name_en)
     street = Place.raw_tags["addr:street"].astext
-    query = select(*columns, street, *names).order_by(Place.id)
+    query = select(*columns, street, *names).where(Place.source == "osm").order_by(Place.id)
     return [
         OsmPlace(osm_type, osm_id, name, category, tuple(filter(None, names)), street)
         for osm_type, osm_id, name, category, street, *names in session.execute(query)
