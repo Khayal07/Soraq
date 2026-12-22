@@ -137,7 +137,7 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 
 | Field | Meaning |
 |---|---|
-| `filters` | What the parser understood |
+| `filters` | What the parser understood. If it finds "where is X" unsupported but X is the whole name of a place in the database (words such as "kafe" don't count), this is a search for that name instead |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
 | `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
 | `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |

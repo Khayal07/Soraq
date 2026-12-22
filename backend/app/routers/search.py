@@ -9,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.config import get_settings
 from app.db import SessionDep
 from app.schemas import AppliedFilters, NotApplied, SearchRequest, SearchResponse
+from app.services.named_places import find_named_place
 from app.services.query_parser import QueryParser, create_llm_client
 from app.services.search import run_search
 
@@ -40,6 +41,8 @@ async def search(
 ) -> dict[str, Any]:
     parsed = await parser.parse(request.query)
     filters = parsed.filters
+    if filters.intent == "unsupported":
+        filters = await run_in_threadpool(find_named_place, session, request.query) or filters
     response = {"query": request.query, "filters": filters, "parser": parsed.parser}
     if filters.intent == "unsupported":
         nothing = {"applied": None, "not_applied": [], "results": []}

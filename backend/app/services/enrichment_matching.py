@@ -22,7 +22,7 @@ SAME_STREET_SCORE = 0.8
 
 # Compared after normalize(), which turns "restoranı" into "restorani".
 # fmt: off
-_GENERIC_NAME_WORDS = frozenset({
+GENERIC_NAME_WORDS = frozenset({
     "cafe", "kafe", "restaurant", "restoran", "restorani", "lounge", "lounges", "club", "klub",
     "bar", "pub", "dining", "cayxana", "hookah", "shisha", "qelyan", "and", "ve", "the", "baku",
     "baki",
@@ -165,7 +165,7 @@ def _contains_name(place_name: str, venue_name: str) -> bool:
 
 
 def _name_spellings(name: str) -> tuple[Words, ...]:
-    return _spellings(_IN_BRACKETS.sub(" ", name), _GENERIC_NAME_WORDS)
+    return _spellings(_IN_BRACKETS.sub(" ", name), GENERIC_NAME_WORDS)
 
 
 @lru_cache(maxsize=20_000)
