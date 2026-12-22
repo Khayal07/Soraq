@@ -40,7 +40,7 @@ def test_cases_cover_what_they_should() -> None:
     assert sum(item.source == "seed" for item in CASES) == 21
     assert sum(item.source == "holdout" for item in CASES) == 10
     # Free models allow about 50 answers a day: run them over two days with --resume.
-    assert 40 <= len(DEV_CASES) <= 70
+    assert 40 <= len(DEV_CASES) <= 80
     assert len({normalize(item.query) for item in CASES}) == len(CASES)
     assert {category for item in CASES for category in item.expected.categories} == set(Category)
     assert sum(item.expected.intent == "unsupported" for item in CASES) >= 5
