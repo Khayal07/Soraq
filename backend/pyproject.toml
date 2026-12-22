@@ -23,7 +23,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Only scripts/import_overture.py needs it
+overture = ["duckdb>=2.0"]
 dev = [
+    "soraq-backend[overture]",
     "pytest>=8.3",
     "ruff>=0.8",
 ]

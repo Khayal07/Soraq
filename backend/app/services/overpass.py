@@ -12,6 +12,7 @@ import httpx2
 logger = logging.getLogger(__name__)
 
 Area = Literal["raions", "bbox"]
+Line = list[tuple[float, float]]
 
 # OSM has no boundary for Baku as a whole: the "Bakı" relation covers only the inner city.
 # Its 12 raions are mapped, and together they make up the city's administrative area.
@@ -34,6 +35,9 @@ BAKU_RAIONS = {
 BAKU_BBOX = (40.25, 49.70, 40.60, 50.40)
 
 _AREA_ID_OFFSET = 3_600_000_000  # Overpass area id = relation id + this
+BOUNDARIES_QUERY = (
+    f"[out:json][timeout:120];relation(id:{','.join(map(str, BAKU_RAIONS))});out geom;"
+)
 _AMENITIES = "cafe|restaurant|fast_food|bar|pub|hookah_lounge"
 _SHOPS = "tobacco|e-cigarette"
 
@@ -74,9 +78,17 @@ def build_query(area: Area) -> str:
 
 
 def cache_path(area: Area, cache_dir: Path) -> Path:
+    return _cache_path(area, build_query(area), cache_dir)
+
+
+def boundaries_path(cache_dir: Path) -> Path:
+    return _cache_path("boundaries", BOUNDARIES_QUERY, cache_dir)
+
+
+def _cache_path(name: str, query: str, cache_dir: Path) -> Path:
     """The name includes a hash of the query, so changing the query invalidates the cache."""
-    digest = hashlib.sha256(build_query(area).encode()).hexdigest()[:8]
-    return cache_dir / f"overpass_{area}_{digest}.json"
+    digest = hashlib.sha256(query.encode()).hexdigest()[:8]
+    return cache_dir / f"overpass_{name}_{digest}.json"
 
 
 def fetch(
@@ -89,21 +101,69 @@ def fetch(
     sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     """Return the Overpass response for the area, from the cache if there is one."""
-    path = cache_path(area, cache_dir)
+    return _fetch(
+        build_query(area),
+        cache_path(area, cache_dir),
+        url,
+        lambda data: _check_complete(area, data),
+        refresh=refresh,
+        client=client,
+        sleep=sleep,
+    )
+
+
+def fetch_boundaries(
+    cache_dir: Path,
+    url: str,
+    *,
+    client: httpx2.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> list[list[Line]]:
+    """The outlines of the 12 raions, from the cache if there is one. See raion_lines()."""
+    path = boundaries_path(cache_dir)
+    data = _fetch(BOUNDARIES_QUERY, path, url, raion_lines, client=client, sleep=sleep)
+    return raion_lines(data)
+
+
+def raion_lines(data: dict[str, Any]) -> list[list[Line]]:
+    """For each raion the pieces of its border, as (lng, lat) points. The sea is included."""
+    found = {element["id"]: element for element in data.get("elements", [])}
+    if missing := [name for relation, name in BAKU_RAIONS.items() if relation not in found]:
+        raise OverpassError(f"Overpass sent no boundary for {', '.join(missing)}. Try again later.")
+    return [
+        [
+            [(point["lon"], point["lat"]) for point in member["geometry"]]
+            for member in found[relation]["members"]
+            if member["type"] == "way" and member["role"] in ("outer", "inner")
+        ]
+        for relation in BAKU_RAIONS
+    ]
+
+
+def _fetch(
+    query: str,
+    path: Path,
+    url: str,
+    check: Callable[[dict[str, Any]], object],
+    *,
+    refresh: bool = False,
+    client: httpx2.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
     if path.exists() and not refresh:
         logger.info("Using cached response %s", path)
         return json.loads(path.read_bytes())
 
     if client is None:
         with httpx2.Client() as own_client:
-            response = _download(own_client, url, build_query(area), sleep)
+            response = _download(own_client, url, query, sleep)
     else:
-        response = _download(client, url, build_query(area), sleep)
+        response = _download(client, url, query, sleep)
 
     data = response.json()
-    _check_complete(area, data)
+    check(data)
 
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_suffix(".part")
     partial.write_bytes(response.content)
     partial.replace(path)  # atomic, so an interrupted run leaves no broken cache file
@@ -116,7 +176,7 @@ def _download(
 ) -> httpx2.Response:
     wait = _FIRST_WAIT_S
     for attempt in range(1, _MAX_TRIES + 1):
-        logger.info("Requesting places from Overpass (try %d of %d)", attempt, _MAX_TRIES)
+        logger.info("Requesting data from Overpass (try %d of %d)", attempt, _MAX_TRIES)
         try:
             return _request(client, url, query)
         except _TemporaryError as error:
