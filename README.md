@@ -6,6 +6,10 @@ Type a request in Azerbaijani, Russian, English or a mix of them, and get matchi
 they match and how close they are. An LLM turns the request into structured filters. If it fails, a rule-based
 parser takes over.
 
+![Search for open bars on a desktop screen: the list on the left, the map with tea glass markers on the right](docs/screenshots/open-bar-desktop-dark.png)
+
+More [screenshots](docs/screenshots/): phone and desktop, light and dark.
+
 - [Data report](docs/data-report-01.md): what OpenStreetMap knows about Baku
 - [Attribute report](docs/data-report-03.md): which places are known to have Wi-Fi, outdoor seating, desserts or
   late hours, and how many opening hours can be read
@@ -15,7 +19,7 @@ parser takes over.
 
 ## Setup
 
-You need Git, Docker and Python 3.12.
+You need Git, Docker and Python 3.12, and Node.js 22 or 24 for the web app.
 
 ```
 git clone https://github.com/Khayal07/Soraq.git
@@ -193,6 +197,60 @@ curl "localhost:8000/api/places/nearby?lat=40.3710&lng=49.8366&radius_m=1000"
 curl "localhost:8000/api/places/nearby?lat=40.3710&lng=49.8366&category=chayxana&limit=5"
 ```
 
+## Run the web app
+
+You need Node.js 22.13 or later (22 or 24) and the API running on port 8000 (above). In a second terminal, from
+the repo root:
+
+macOS / Linux:
+```bash
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+Windows PowerShell:
+```powershell
+cd frontend
+Copy-Item .env.example .env.local
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. For the production build, use `npm run build` and `npm start` instead of
+`npm run dev`.
+
+The browser only talks to the Next.js server, which passes searches on to the API. The API's address is in
+`frontend/.env.local` (`API_BASE_URL`) and never reaches the browser.
+
+- **Search point:** Fountain Square, your own location, or any point in Baku that you tap on the map. The browser
+  asks for your location when you search for the first time, never when the page opens.
+- **Tea glasses:** each place is an armudu, a Baku tea glass. A full one is open, a plain tinted one has unknown
+  hours, and an empty one with a saucer on top is closed.
+- **Languages:** Azerbaijani, Russian and English. The texts are in `frontend/lib/i18n/`.
+- **Themes:** light and dark, following the system.
+
+### Map
+
+The map is drawn by [MapLibre GL](https://maplibre.org) with tiles from [OpenFreeMap](https://openfreemap.org).
+Their terms (read in December 2026) allow free use without a key or a limit, also commercially. They give no
+uptime guarantee, and they require the credit that is always shown on the map. Other free sources need a key, or
+don't allow this use, like the standard tiles of openstreetmap.org. The style is our own
+(`frontend/lib/map-style.ts`). If the tiles don't load, the list still works.
+
+### Privacy
+
+- Your coordinates go only to our own API, with each search. They are not stored, logged or put in the URL.
+- Like every online map, this one asks for the tiles of the area it shows, so OpenFreeMap can tell roughly which
+  part of Baku you look at.
+- The directions link opens Google Maps with the place's coordinates, not yours.
+
+### Change the API's types
+
+`frontend/lib/api/schema.ts` is generated. After a change to the API, run `npm run api-types` while the API is
+running. A new category or attribute is then a type error until it has a text in all three languages.
+
 ## Enrichment
 
 OpenStreetMap knows only 9 hookah lounges in Baku. More places come from two lists that were collected by hand
@@ -229,6 +287,23 @@ ruff format --check . ../eval
 
 The tests never call a real LLM.
 
+The web app has its own, in `frontend/`:
+
+```
+npx playwright install chromium
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+npm run test:smoke
+```
+
+- `test:e2e` tests the production build in a browser, at phone and desktop size, with a mocked API and map.
+- `test:smoke` tests it with the real API and database, which it starts itself on port 8100. It needs the database
+  with imported places and `backend/.venv`. The LLM key is blanked, so it costs nothing.
+- `npm run screenshots` takes the pictures in `docs/screenshots/` again.
+
 ## Parser evaluation
 
 Run from the repo root, with the virtual environment active:
@@ -255,3 +330,5 @@ Notes shown in the report are in `eval/notes.md`.
 
 Place data © OpenStreetMap contributors, available under the
 [Open Database License](https://www.openstreetmap.org/copyright). Hookah facts link to their own sources.
+Map tiles by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), data from
+OpenStreetMap.
