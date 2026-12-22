@@ -54,7 +54,7 @@ export function LanguageSwitch() {
           key={item}
           type="button"
           lang={item}
-          aria-label={NAMES[item]}
+          aria-label={`${item.toUpperCase()}, ${NAMES[item]}`}
           aria-pressed={item === language}
           onClick={() => change(item)}
           className="min-h-11 min-w-11 text-muted underline-offset-4 hover:text-ink aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:underline aria-pressed:decoration-2"

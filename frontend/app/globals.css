@@ -82,6 +82,20 @@
   }
 }
 
+@utility map-panel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: var(--map-height);
+  z-index: 10;
+  /* On a phone the panel may travel along the whole list, otherwise it couldn't stick. */
+  grid-area: map-start / 1 / list-end / 2;
+
+  @media (width >= 56rem) {
+    grid-area: map;
+  }
+}
+
 @utility scroll-below-map {
   scroll-margin-top: calc(38dvh + 0.75rem);
 

@@ -2,13 +2,18 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { searchPlaces } from "@/lib/api/search";
+import type { SearchResult } from "@/lib/api/types";
+import type { Coordinates } from "@/lib/baku";
 import { locate, mayLocate } from "@/lib/geolocation";
 import type { Language } from "@/lib/i18n";
 import { SearchController } from "@/lib/search-controller";
 import { LanguageProvider, LanguageSwitch, useLanguage } from "./language";
+import { MapPanel } from "./map-panel";
 import { PointLine } from "./point-line";
 import { Results } from "./results";
 import { SearchForm } from "./search-form";
+
+const NO_PLACES: SearchResult[] = [];
 
 type Props = { initialLanguage: Language; initialQuery: string };
 
@@ -42,19 +47,24 @@ function Search({ initialQuery }: { initialQuery: string }) {
   );
   const [text, setText] = useState(initialQuery);
 
+  // The URL is the only source here. The initialQuery prop can change late, when Next.js has
+  // fetched the page again after "back", and would then restart a search that is already over.
   useEffect(() => {
-    function readUrl() {
-      const query = new URLSearchParams(window.location.search).get("q") ?? "";
-      setText(query);
-      controller.open(query);
+    const urlQuery = () => new URLSearchParams(window.location.search).get("q") ?? "";
+    function goBack() {
+      setText(urlQuery());
+      controller.open(urlQuery());
     }
-    controller.open(initialQuery);
-    window.addEventListener("popstate", readUrl);
+    controller.open(urlQuery());
+    window.addEventListener("popstate", goBack);
     return () => {
-      window.removeEventListener("popstate", readUrl);
+      window.removeEventListener("popstate", goBack);
       controller.dispose();
     };
-  }, [controller, initialQuery]);
+  }, [controller]);
+
+  const select = (id: number) => controller.select(id);
+  const pick = (point: Coordinates) => controller.pick(point);
 
   function search(query: string) {
     setText(query);
@@ -83,11 +93,10 @@ function Search({ initialQuery }: { initialQuery: string }) {
           onSkip={() => controller.skipLocation()}
         />
       </header>
-      <div className="bg-rule [grid-area:map]" />
       <main id="results" tabIndex={-1} className="flex flex-col outline-none [grid-area:list]">
         <h2 className="sr-only">{t.results.title}</h2>
         <div className="flex-1">
-          <Results state={state} onSelect={(id) => controller.select(id)} onSearch={search} />
+          <Results state={state} onSelect={select} onSearch={search} />
         </div>
         <footer className="px-4 py-4 text-sm text-muted">
           <a
@@ -100,6 +109,14 @@ function Search({ initialQuery }: { initialQuery: string }) {
           </a>
         </footer>
       </main>
+      {/* After the list, so that a keyboard reaches the places before 20 markers. */}
+      <MapPanel
+        places={state.response?.results ?? NO_PLACES}
+        point={state.point}
+        selectedId={state.selectedId}
+        onSelect={select}
+        onPick={pick}
+      />
     </div>
   );
 }
