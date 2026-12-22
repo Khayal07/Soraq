@@ -9,7 +9,8 @@
     "lint": "eslint --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "api-types": "openapi-typescript http://127.0.0.1:8000/openapi.json --output lib/api/schema.ts"
+    "api-types": "openapi-typescript http://127.0.0.1:8000/openapi.json --output lib/api/schema.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",
