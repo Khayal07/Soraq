@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 
 /** Real places and a real map: "npm run screenshots" writes them to docs/screenshots/. */
 const SHOTS = [
-  { name: "tea-house", query: "yaxında çayxana" },
-  { name: "open-bar", query: "indi açıq bar" },
+  { name: "tea-house", query: "yaxında çayxana", isSelected: false },
+  { name: "open-bar", query: "indi açıq bar", isSelected: true },
 ];
 
-for (const { name, query } of SHOTS) {
+for (const { name, query, isSelected } of SHOTS) {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const [device, viewport, deviceScaleFactor] of [
       ["phone", { width: 375, height: 812 }, 2],
@@ -21,7 +21,8 @@ for (const { name, query } of SHOTS) {
           });
           await page.goto(`/?${new URLSearchParams({ q: query })}`);
           const rows = page.locator("main ol > li");
-          await rows.nth(1).getByRole("button").first().click();
+          await rows.nth(1).waitFor();
+          if (isSelected) await rows.nth(1).getByRole("button").first().click();
           await page.evaluate(() => window.scrollTo(0, 0));
           await expect.poll(() => tiles.length).toBeGreaterThan(4);
           await page.waitForLoadState("networkidle");

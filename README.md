@@ -233,7 +233,8 @@ The browser only talks to the Next.js server, which passes searches on to the AP
 - **Search point:** Fountain Square, your own location, or any point in Baku that you tap on the map. The browser
   asks for your location when you search for the first time, never when the page opens.
 - **Tea glasses:** each place is an armudu, a Baku tea glass. A full one is open, a plain tinted one has unknown
-  hours, and an empty one with a saucer on top is closed.
+  hours, and an empty one with a saucer on top is closed. A tap on a glass that overlaps others zooms in until it
+  stands free.
 - **Languages:** Azerbaijani, Russian and English. The texts are in `frontend/lib/i18n/`.
 - **Themes:** light and dark, following the system.
 
@@ -306,7 +307,8 @@ npm run test:smoke
 
 - `test:e2e` tests the production build in a browser, at phone and desktop size, with a mocked API and map.
 - `test:smoke` tests it with the real API and database, which it starts itself on port 8100. It needs the database
-  with imported places and `backend/.venv`. The LLM key is blanked, so it costs nothing.
+  with imported places and `backend/.venv`. It can only read the database, and the LLM key is blanked, so it costs
+  nothing.
 - `npm run screenshots` takes the pictures in `docs/screenshots/` again.
 
 ## Parser evaluation
