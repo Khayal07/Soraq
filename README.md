@@ -234,10 +234,9 @@ The browser only talks to the Next.js server, which passes searches on to the AP
 ### Map
 
 The map is drawn by [MapLibre GL](https://maplibre.org) with tiles from [OpenFreeMap](https://openfreemap.org).
-Their terms (read in December 2026) allow free use without a key or a limit, also commercially. They give no
-uptime guarantee, and they require the credit that is always shown on the map. Other free sources need a key, or
-don't allow this use, like the standard tiles of openstreetmap.org. The style is our own
-(`frontend/lib/map-style.ts`). If the tiles don't load, the list still works.
+We chose it because it needs no key and its terms (read in December 2026) allow free use, also commercially.
+They give no uptime guarantee, so the list works without the map, and they require the credit that is always
+shown on it. The style is our own: `frontend/lib/map-style.ts`.
 
 ### Privacy
 
