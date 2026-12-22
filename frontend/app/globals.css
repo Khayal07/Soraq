@@ -1,1 +1,101 @@
 @import "tailwindcss";
+
+/* Caspian petrol and brewed tea. Every text and control pair is at least WCAG AA. */
+:root {
+  color-scheme: light dark;
+  --ground: #e3eceb;
+  --surface: #fbfdfc;
+  --ink: #0f2f3a;
+  --muted: #4a6670;
+  --control: #5f7d86;
+  --rule: #c5d5d5;
+  --tea: #a3262a;
+  --on-tea: #ffffff;
+  --glass: #a9cbd0;
+  --halo: #fbfdfc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0c2b36;
+    --surface: #143a47;
+    --ink: #e8f2f0;
+    --muted: #a3bdc2;
+    --control: #7698a1;
+    --rule: #2c5866;
+    --tea: #f4a63a;
+    --on-tea: #0c2b36;
+    --glass: #4d7f8d;
+    --halo: #0c2b36;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-control: var(--control);
+  --color-rule: var(--rule);
+  --color-tea: var(--tea);
+  --color-on-tea: var(--on-tea);
+  --font-sans: var(--font-onest), sans-serif;
+  --font-sign: var(--font-alumni), sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The map stays in view while the list scrolls under it (phone) or beside it (desktop). */
+@utility layout {
+  --map-height: 38dvh;
+  display: grid;
+  grid-template: "head" auto "map" var(--map-height) "list" 1fr / minmax(0, 1fr);
+  min-height: 100dvh;
+
+  @media (width >= 56rem) {
+    --map-height: 100dvh;
+    grid-template: "head map" auto "list map" 1fr / 27rem minmax(0, 1fr);
+  }
+}
+
+@utility scroll-below-map {
+  scroll-margin-top: calc(38dvh + 0.75rem);
+
+  @media (width >= 56rem) {
+    scroll-margin-block: 1rem;
+  }
+}
+
+@keyframes pour {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@utility pour {
+  animation: pour 1.4s ease-out infinite;
+}

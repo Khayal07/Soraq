@@ -12,7 +12,7 @@ export const en: Dictionary = {
   examplesTitle: "For example:",
   examples: ["tea house nearby", "bar that is open now", "smoke hookah", "coffee shop with fast wifi"],
   point: {
-    label: "Searching from:",
+    label: "From:",
     default: "Fountain Square",
     device: "your location",
     map: "the point you picked",

@@ -38,7 +38,7 @@ type Dependencies = {
 
 const DEFAULT_POINT: SearchPoint = { ...FOUNTAIN_SQUARE, source: "default" };
 
-export const initialState: SearchState = {
+const initialState: SearchState = {
   query: "",
   phase: "idle",
   slow: false,
@@ -62,7 +62,13 @@ export class SearchController {
   #slowTimer: ReturnType<typeof setTimeout> | undefined;
   #askedForLocation = false;
 
-  constructor(private readonly dependencies: Dependencies) {}
+  constructor(
+    private readonly dependencies: Dependencies,
+    initialQuery = "",
+  ) {
+    // So that a link with a query doesn't show the start page first
+    if (initialQuery) this.#state = { ...initialState, query: initialQuery, phase: "loading" };
+  }
 
   subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener);

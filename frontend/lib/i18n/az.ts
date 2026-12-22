@@ -15,11 +15,11 @@ export const az: Dictionary = {
     "wifi olan kofe",
   ],
   point: {
-    label: "Axtarış nöqtəsi:",
+    label: "Haradan:",
     default: "Fəvvarələr meydanı",
     device: "sənin yerin",
     map: "xəritədə seçdiyin yer",
-    useMine: "Yerimi istifadə et",
+    useMine: "Yerimdən axtar",
     hint: "Nöqtəni dəyişmək üçün xəritəyə toxun",
   },
   location: {
