@@ -74,6 +74,7 @@ it("uses the reviewed Azerbaijani words", () => {
   expect(categories.coffee_shop).toBe("kofe şop");
   expect(attributes.group_friendly).toEqual({ yes: "böyük qrup üçün", no: "böyük qrup üçün deyil" });
   expect(attributes.family_friendly).toEqual({ yes: "ailəvi", no: "ailəvi deyil" });
+  expect(dictionaries.az.notUnderstood.hint).toBe("Məsələn, belə yaz:");
   expect(location.waiting).toBe("Brauzer yerin üçün icazə istəyir…");
 });
 

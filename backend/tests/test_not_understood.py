@@ -17,6 +17,7 @@ def seeded(session: Session) -> None:
             place(1, "MALACANNES", "restaurant", 300),
             place(2, "Çay Evi", "chayxana", 100, opening_hours="24/7"),
             place(3, "Hops", "bar", 200, opening_hours="24/7"),
+            place(4, "Bağlı", "cafe", 50, opening_hours="off"),
         ]
     )
     session.commit()
@@ -30,7 +31,6 @@ def seeded(session: Session) -> None:
         "KFC",
         "sakit yer",  # the rules don't know attributes
         "anam hardadır",
-        "indi açıq",  # open now alone doesn't say what is wanted
     ],
 )
 def test_nothing_is_shown_as_a_best_match(query: str) -> None:
@@ -56,8 +56,10 @@ def test_a_place_asked_for_by_name_is_looked_up() -> None:
     [
         ("çayxana", ["Çay Evi"]),
         ("indi açıq bar", ["Hops"]),
-        ("500 metr", ["Çay Evi", "Hops", "MALACANNES"]),
-        ("5 dəqiqə piyada", ["Çay Evi", "Hops", "MALACANNES"]),
+        ("500 metr", ["Bağlı", "Çay Evi", "Hops", "MALACANNES"]),
+        ("5 dəqiqə piyada", ["Bağlı", "Çay Evi", "Hops", "MALACANNES"]),
+        # Open places first, then unknown hours, and no closed ones
+        ("indi açıq", ["Çay Evi", "Hops", "MALACANNES"]),
     ],
 )
 def test_one_thing_understood_is_enough(query: str, expected: list[str]) -> None:
@@ -78,7 +80,7 @@ def test_the_llm_may_search_for_anything_nearby() -> None:
     use_llm()
     body = search("yaxında nə var")
 
-    assert len(names(body)) == 3
+    assert len(names(body)) == 4
     assert body["not_searched"] is None
 
 

@@ -42,7 +42,7 @@ def _reason_not_to_search(parsed: ParseResult) -> NotSearched | None:
         return "unsupported"
     # The rules always say "search". Without anything to search for, the nearest places would look
     # like an answer to a question that nobody understood.
-    if parsed.parser == "fallback" and not parsed.filters.says_what_or_where():
+    if parsed.parser == "fallback" and not parsed.filters.narrows_the_search():
         return "not_understood"
     return None
 

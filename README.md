@@ -148,7 +148,7 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 |---|---|
 | `filters` | What the parser understood. If it finds nothing to search for in "where is X" but X is the whole name of a place in the database (words such as "kafe" don't count), this is a search for that name instead |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
-| `not_searched` | Why no search was made: `unsupported` (not about places to eat, drink or smoke) or `not_understood` (the rules found no category, name, attribute or distance, and no place has the name that was asked for). `null` if a search was made |
+| `not_searched` | Why no search was made: `unsupported` (not about places to eat, drink or smoke) or `not_understood` (the rules found no category, name, attribute, distance or "open now", and no place has the name that was asked for). `null` if a search was made |
 | `applied` | The filters used: `categories`, `radius_m` (the radius actually used, `null` if all of Baku was searched), `radius_expanded`, `whole_city` (`true` if all of Baku was searched), `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
 | `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
 | `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score`, `match_reasons` and `sources` (for facts from outside OpenStreetMap: `attribute`, `source_url`, `confidence`) |

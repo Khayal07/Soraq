@@ -75,7 +75,7 @@ export const az: Dictionary = {
   },
   notUnderstood: {
     title: "Nə axtardığını başa düşmədik",
-    hint: "Hansı yerin lazım olduğunu yaz, məsələn, belə:",
+    hint: "Məsələn, belə yaz:",
   },
   blank: "Əvvəlcə nə axtardığını yaz",
   errors: {
