@@ -1,8 +1,10 @@
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.services.categories import Category
+from app.services.confirmation import ConfirmedBy
 from app.services.enrichment_files import Confidence
 from app.services.filters import Attribute, SearchFilters, clean_text
 from app.services.opening_hours import OpenStatus
@@ -11,6 +13,7 @@ from app.services.query_parser import ParserName
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
 Limit = Annotated[int, Field(ge=1, le=100)]
+Source = Literal["osm", "overture"]
 
 
 class CategoryCount(BaseModel):
@@ -40,8 +43,10 @@ class NearbyPlace(PlaceSummary):
 
 
 class PlaceDetail(PlaceSummary):
-    osm_type: str
-    osm_id: int
+    source: Source
+    source_id: str
+    osm_type: str | None  # null if the place is not from OSM
+    osm_id: int | None
 
 
 class SearchRequest(BaseModel):
@@ -52,7 +57,7 @@ class SearchRequest(BaseModel):
 
 
 class FactSource(BaseModel):
-    """Where an attribute comes from, if not from OSM."""
+    """Where an attribute comes from, if not from the source of the place."""
 
     attribute: Attribute
     source_url: str
@@ -60,6 +65,10 @@ class FactSource(BaseModel):
 
 
 class SearchResult(NearbyPlace):
+    source: Source
+    confirmed: bool  # somebody has lately seen or edited it, see confirmed_by
+    confirmed_at: date | None
+    confirmed_by: ConfirmedBy | None  # an OSM edit is weaker evidence than a hand check
     open_status: OpenStatus
     attributes: dict[Attribute, bool]  # known values only
     score: float

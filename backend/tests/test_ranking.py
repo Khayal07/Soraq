@@ -10,6 +10,7 @@ def score(distance_m: float = 0, **changes: Any) -> tuple[float, tuple[str, ...]
     values: dict[str, Any] = {
         "distance_m": distance_m,
         "radius_m": 1000,
+        "confirmed": True,
         "attributes": {},
         "requested": (),
         "open_now": False,
@@ -58,6 +59,37 @@ def test_one_match_outweighs_any_distance() -> None:
 
     assert open_at_the_edge > unknown_next_door
     assert wifi_at_the_edge > unknown_next_door
+
+
+@pytest.mark.parametrize(
+    ("radius_m", "penalty"),
+    [(200, 0.3), (1000, 0.3), (3000, 0.1), (10_000, 0.03)],  # 300 m, but at most 30%
+)
+def test_an_unconfirmed_place_counts_as_a_little_further_away(
+    radius_m: int, penalty: float
+) -> None:
+    assert score(radius_m=radius_m, confirmed=False) == (1 - penalty, ("unconfirmed", "0 m"))
+
+
+def test_a_confirmed_place_wins_only_if_it_is_not_much_further_away() -> None:
+    unconfirmed = score(200, confirmed=False)[0]
+
+    assert score(480)[0] > unconfirmed > score(520)[0]
+    assert score(0, confirmed=False)[0] > score(1000)[0]  # the other end of the radius
+
+
+def test_the_penalty_keeps_the_order_near_the_edge() -> None:
+    assert score(800, confirmed=False)[0] > score(900, confirmed=False)[0]
+
+
+def test_a_match_outweighs_distance_and_penalty_together() -> None:
+    wifi: dict[str, Any] = {"attributes": {"wifi": True}, "requested": [Attribute.WIFI]}
+
+    assert score(1000, confirmed=False, **wifi)[0] > score(0)[0]
+
+
+def test_in_all_of_baku_neither_distance_nor_penalty_count() -> None:
+    assert score(12_000, radius_m=None)[0] == score(15_000, radius_m=None, confirmed=False)[0] == 0
 
 
 def test_reasons_follow_the_request() -> None:

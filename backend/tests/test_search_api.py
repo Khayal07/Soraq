@@ -93,12 +93,13 @@ def test_response() -> None:
         "not_applied": [{"attribute": "quiet", "reason": "no data yet"}],
         "message": None,
     }
-    added = ("open_status", "attributes", "score", "match_reasons", "sources")
+    added = {"open_status", "attributes", "score", "match_reasons", "sources", "source"}
+    added |= {"confirmed", "confirmed_at", "confirmed_by"}
     assert [{k: v for k, v in item.items() if k not in added} for item in results] == nearby.json()
     first = results[0]
     assert (first["name"], first["open_status"], first["attributes"]) == ("Çay Evi", "open", {})
-    assert first["score"] == pytest.approx(0.95, abs=0.001)
-    assert first["match_reasons"] == ["500 m"]
+    assert first["score"] == pytest.approx(0.92, abs=0.001)
+    assert first["match_reasons"] == ["unconfirmed", "500 m"]
     assert [item["open_status"] for item in results] == ["open", "unknown"]
 
 

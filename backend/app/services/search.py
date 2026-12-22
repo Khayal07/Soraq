@@ -1,7 +1,7 @@
 """Search for a parsed request: candidates, open status, ranking and a wider radius if needed."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
@@ -9,6 +9,7 @@ from sqlalchemy import Row
 from sqlalchemy.orm import Session
 
 from app.services.categories import Category
+from app.services.confirmation import confirm_row
 from app.services.filters import MAX_RADIUS_M, Attribute, SearchFilters
 from app.services.opening_hours import open_status
 from app.services.place_attributes import ATTRIBUTES_WITH_DATA
@@ -18,7 +19,7 @@ from app.services.ranking import ranking_key, score_place
 DEFAULT_RADIUS_M = 1000
 WIDER_RADII_M = (3000, MAX_RADIUS_M)
 WHOLE_CITY = None  # instead of a radius: every place in the database
-ENOUGH_RESULTS = 3  # for a name search, one is enough
+ENOUGH_RESULTS = 5  # for a name search, one is enough
 
 
 @dataclass(frozen=True)
@@ -81,11 +82,11 @@ def _ranked(
         if filters.open_now and status == "closed":
             continue
         attributes, sources = _known_attributes(row)
+        confirmation = confirm_row(row._mapping, at)
         score = score_place(
             distance_m=row.distance_m,
-            # Nothing was found up to the largest radius, so in all of Baku distance gives no points
-            # and only orders the places that match equally.
-            radius_m=radius_m or MAX_RADIUS_M,
+            radius_m=radius_m,
+            confirmed=confirmation.confirmed,
             attributes=attributes,
             requested=applied,
             open_now=filters.open_now,
@@ -93,6 +94,7 @@ def _ranked(
         )
         ranked.append(
             row._asdict()
+            | asdict(confirmation)
             | {
                 "open_status": status,
                 "attributes": attributes,

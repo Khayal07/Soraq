@@ -80,7 +80,7 @@ def test_open_now_removes_closed_places_and_puts_open_ones_first() -> None:
 
     assert names(body) == ["Open Bar", "Late Bar", "Unknown Bar", "Broken Hours Bar"]
     assert statuses(body) == ["open", "open", "unknown", "unknown"]
-    assert body["results"][0]["match_reasons"] == ["open", "600 m"]
+    assert body["results"][0]["match_reasons"] == ["open", "unconfirmed", "600 m"]
     assert body["applied"]["open_now"] is True
     assert body["not_applied"] == []
 
@@ -102,10 +102,10 @@ def test_places_with_a_requested_attribute_come_first() -> None:
 
     assert names(body) == ["Wifi Coffee", "Far Wifi Coffee", "Plain Coffee", "No Wifi Coffee"]
     by_name = {item["name"]: item for item in body["results"]}
-    assert by_name["Wifi Coffee"]["match_reasons"] == ["wifi", "400 m"]
+    assert by_name["Wifi Coffee"]["match_reasons"] == ["wifi", "unconfirmed", "400 m"]
     assert by_name["Wifi Coffee"]["attributes"] == {"wifi": True, "desserts": True}
     assert by_name["Plain Coffee"]["attributes"] == {}
-    assert by_name["No Wifi Coffee"]["match_reasons"] == ["no wifi", "50 m"]
+    assert by_name["No Wifi Coffee"]["match_reasons"] == ["no wifi", "unconfirmed", "50 m"]
     assert body["applied"]["attributes"] == ["wifi"]
 
 
@@ -146,10 +146,11 @@ def test_few_results_widen_the_radius_and_say_so() -> None:
 
 
 def test_widening_stops_once_there_are_enough_results() -> None:
-    use_llm(categories=["hookah_lounge"])
-    body = search("qəlyan")
+    use_llm(categories=["chayxana", "hookah_lounge"])  # three within 1 km, five within 3 km
+    body = search("yaxında yer")
 
-    assert names(body) == ["Closed Hookah", "Open Hookah", "Far Hookah"]
+    # A hookah lounge matches the wish for hookah that comes with its category
+    assert names(body) == ["Closed Hookah", "Open Hookah", "Far Hookah", "Çay Bir", "Çay İki"]
     assert applied_radius(body) == (3000, True)
 
 
@@ -161,10 +162,12 @@ def test_closed_places_do_not_count_as_results() -> None:
     assert applied_radius(body) == (10_000, True)
 
 
-def test_enough_results_keep_the_default_radius() -> None:
-    use_llm(categories=["coffee_shop"])
+def test_five_results_keep_the_default_radius_and_four_do_not() -> None:
+    use_llm(categories=["bar"])
+    assert applied_radius(search("bar")) == (1000, False)
 
-    assert applied_radius(search("kofe")) == (1000, False)
+    use_llm(categories=["coffee_shop"])
+    assert applied_radius(search("kofe")) == (10_000, True)
 
 
 def test_a_stated_radius_is_never_exceeded() -> None:

@@ -90,7 +90,7 @@ def test_results_show_the_fact_and_its_source() -> None:
     results = by_name(search("qəlyan çəkmək istəyirəm"))
 
     restaurant = results["Restoran Qəlyan Var"]
-    assert restaurant["match_reasons"] == ["hookah", "500 m"]
+    assert restaurant["match_reasons"] == ["hookah", "unconfirmed", "500 m"]
     assert restaurant["attributes"] == {"hookah": True}
     assert restaurant["sources"] == [
         {
@@ -105,7 +105,7 @@ def test_results_show_the_fact_and_its_source() -> None:
 def test_a_hookah_lounge_counts_as_hookah_without_a_source() -> None:
     lounge = by_name(search("qəlyan çəkmək istəyirəm"))["Yaxın Lounge"]
 
-    assert lounge["match_reasons"] == ["hookah", "200 m"]
+    assert lounge["match_reasons"] == ["hookah", "unconfirmed", "200 m"]
     assert lounge["attributes"] == {"hookah": True}
     assert lounge["sources"] == []
 
@@ -113,7 +113,7 @@ def test_a_hookah_lounge_counts_as_hookah_without_a_source() -> None:
 def test_a_known_no_wins_over_the_category() -> None:
     lounge = by_name(search("qəlyan çəkmək istəyirəm"))["Lounge Qəlyan Yox"]
 
-    assert lounge["match_reasons"] == ["no hookah", "300 m"]
+    assert lounge["match_reasons"] == ["no hookah", "unconfirmed", "300 m"]
     assert lounge["score"] < 0
     assert lounge["sources"][0]["source_url"] == "https://example.com/4"
 
@@ -150,6 +150,6 @@ def test_other_searches_show_the_source_but_rank_by_distance() -> None:
     body = search("restoran")
 
     assert names(body) == ["Restoran", "Restoran Qəlyan Var"]
-    assert body["results"][1]["match_reasons"] == ["500 m"]
+    assert body["results"][1]["match_reasons"] == ["unconfirmed", "500 m"]
     assert len(body["results"][1]["sources"]) == 1
     assert body["results"][0]["sources"] == []

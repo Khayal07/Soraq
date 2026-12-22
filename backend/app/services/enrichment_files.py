@@ -24,6 +24,9 @@ ENRICHMENT_DIR = REPO_ROOT / "data" / "enrichment"
 VENUES_FILE = "web_hookah_venues.csv"
 LOUNGES_FILE = "lounge_hookah_check.csv"
 MATCHES_FILE = "hookah_matches.csv"
+CHECKS_FILE = "place_checks.csv"
+# What scripts/list_unchecked.py adds to the columns of CHECKS_FILE to help the person who checks
+CHECK_HELP_COLUMNS = ("address", "phone", "website", "distance_m", "map_link")
 
 Confidence = Literal["high", "medium", "low"]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -32,6 +35,18 @@ OsmType = Literal["node", "way"]
 Score = Annotated[float, Field(ge=0, le=1)]
 BlankIsNone = BeforeValidator(lambda value: None if value == "" else value)
 Lowercase = BeforeValidator(lambda value: value.strip().lower())
+
+
+def _iso_date(value: str) -> date | None:
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        if len(text) == len("2026-12-22"):
+            return date.fromisoformat(text)
+    except ValueError:
+        pass
+    raise ValueError(f"{text!r} is not a date like 2026-12-22")
 
 
 class EnrichmentError(Exception):
@@ -96,6 +111,27 @@ class MatchRow(BaseModel):
         return f"{self.venue_name} -> {self.osm_type}/{self.osm_id}"
 
 
+class CheckRow(BaseModel):
+    """What a person found out about one place. Without a status nobody has checked it yet."""
+
+    source: Annotated[Literal["osm", "overture"], Lowercase]
+    source_id: Text
+    name: str
+    status: Annotated[Literal["open", "closed"] | None, BlankIsNone, Lowercase]
+    checked_at: Annotated[date | None, BeforeValidator(_iso_date)]
+    note: Annotated[str | None, BlankIsNone]
+
+    @model_validator(mode="after")
+    def _status_and_date_belong_together(self) -> Self:
+        if (self.status is None) != (self.checked_at is None):
+            raise ValueError("status and checked_at must both be filled in, or both be empty")
+        return self
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.source, self.source_id
+
+
 def read_venues(path: Path) -> list[Venue]:
     venues = _read(path, Venue)
     # Matches refer to venues by name.
@@ -117,6 +153,23 @@ def read_matches(path: Path) -> list[MatchRow]:
     repeated = {row.label: None for row in rows if counts[row.key] > 1}
     if repeated:
         raise EnrichmentError(f"{path.name}: more than one row for {', '.join(repeated)}")
+    return rows
+
+
+def read_checks(path: Path, today: date) -> dict[int, CheckRow]:
+    """The rows by line number, also those without a status."""
+    rows = dict(_read_lines(path, CheckRow, len(CHECK_HELP_COLUMNS)))
+    first_lines: dict[tuple[str, str], int] = {}
+    for line, row in rows.items():
+        if row.status is None:
+            continue
+        if row.checked_at and row.checked_at > today:
+            raise EnrichmentError(f"{path.name}, line {line}: {row.checked_at} is in the future")
+        first = first_lines.setdefault(row.key, line)
+        if first != line:
+            raise EnrichmentError(
+                f"{path.name}, line {line}: {row.source} {row.source_id} is already on line {first}"
+            )
     return rows
 
 
@@ -147,6 +200,13 @@ def read_text(path: Path) -> str:
 
 
 def _read[Row: BaseModel](path: Path, model: type[Row]) -> list[Row]:
+    return [row for _, row in _read_lines(path, model)]
+
+
+def _read_lines[Row: BaseModel](
+    path: Path, model: type[Row], help_cells: int = 0
+) -> list[tuple[int, Row]]:
+    """Each row with its line number. Exactly `help_cells` cells may follow the last column."""
     try:
         # utf-8-sig: Excel may add a byte order mark
         with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -157,7 +217,13 @@ def _read[Row: BaseModel](path: Path, model: type[Row]) -> list[Row]:
                     f"{path.name}: no column {', '.join(missing)}. "
                     "The columns must be separated by commas."
                 )
-            return [_parse(path, reader.line_num, values, model) for values in reader]
+            rows = []
+            for values in reader:
+                if len(values.get(None, ())) == help_cells:
+                    values.pop(None, None)
+                if any(cell and cell.strip() for cell in values.values() if isinstance(cell, str)):
+                    rows.append((reader.line_num, _parse(path, reader.line_num, values, model)))
+            return rows
     except FileNotFoundError:
         raise EnrichmentError(f"{path} doesn't exist") from None
     except UnicodeDecodeError:

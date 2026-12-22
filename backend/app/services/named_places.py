@@ -15,7 +15,7 @@ from app.services.brands import canonical_brand
 from app.services.categories import normalize
 from app.services.enrichment_matching import GENERIC_NAME_WORDS
 from app.services.filters import SearchFilters
-from app.services.places import normalized
+from app.services.places import normalized, not_closed
 
 _GENERIC = GENERIC_NAME_WORDS | {"кафе", "ресторан", "бар", "паб", "клуб", "чайхана"}
 # Kinds of places that are not covered. "Vağzal hardadır" asks for the station, not for one of the
@@ -78,7 +78,7 @@ def find_named_place(session: Session, query: str) -> SearchFilters | None:
 def _is_whole_name(session: Session, name: str, words: list[str]) -> bool:
     columns = (Place.name, Place.name_az, Place.name_ru, Place.name_en)
     contains = (func.strpos(normalized(column), normalize(name)) > 0 for column in columns)
-    rows = session.execute(select(*columns).where(or_(*contains)))
+    rows = session.execute(select(*columns).where(or_(*contains), not_closed()))
     return any(_name_words(other) == words for row in rows for other in row if other)
 
 
