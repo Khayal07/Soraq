@@ -12,6 +12,7 @@ for (const [query, chip] of [
   ["yaxında çayxana", "çayxana"],
   ["indi açıq bar", "indi açıq"],
   ["qəlyan çəkmək istəyirəm", "qəlyanxana"],
+  ["Malacannes hardadır", "“Malacannes”"], // the rules find no names, the database does
 ] as const) {
   test(query, async ({ page }) => {
     const { parser, results } = await search(page, query);
@@ -21,6 +22,13 @@ for (const [query, chip] of [
     await expect(page.getByRole("listitem").filter({ hasText: new RegExp(`^${chip}$`) })).toBeVisible();
   });
 }
+
+test("a query without anything to search for shows no places", async ({ page }) => {
+  const { not_searched } = await search(page, "hava necədir");
+  expect(not_searched).toBe("not_understood");
+  await expect(page.getByText("Nə axtardığını başa düşmədik")).toBeVisible();
+  await expect(page.locator("main ol > li")).toHaveCount(0);
+});
 
 test("the longest query that the API accepts passes, in any alphabet", async ({ page }) => {
   const { filters } = await search(page, "ə".repeat(300));

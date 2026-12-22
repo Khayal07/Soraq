@@ -19,7 +19,8 @@ export default defineConfig({
     {
       command: `"${python}" -m uvicorn app.main:app --app-dir ../backend --port ${API_PORT}`,
       url: `http://127.0.0.1:${API_PORT}/health`,
-      env: { LLM_API_KEY: "" },
+      // The database is your real one, so the connection can only read.
+      env: { LLM_API_KEY: "", PGOPTIONS: "-c default_transaction_read_only=on" },
     },
     {
       command: `npx next start --port ${PORT}`,
