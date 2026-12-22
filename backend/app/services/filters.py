@@ -5,6 +5,7 @@ from typing import Annotated, Any, Literal, Self
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, model_validator
 
+from app.services.brands import canonical_brand
 from app.services.categories import Category
 from app.services.log_safety import is_identifier
 
@@ -66,7 +67,7 @@ class SearchFilters(BaseModel):
     # so the model would turn 15000 into 1500 without anyone noticing.
     radius_m: Annotated[int, AfterValidator(limit_radius)] | None
     open_now: bool
-    name_query: Annotated[str, AfterValidator(clean_text)] | None
+    name_query: Annotated[str, AfterValidator(clean_text), AfterValidator(canonical_brand)] | None
 
     @model_validator(mode="after")
     def _make_consistent(self) -> Self:

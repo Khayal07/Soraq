@@ -34,6 +34,12 @@ def test_valid_answer() -> None:
     assert result.filters.model_dump(mode="json") == VALID_ANSWER | {"radius_m": 700}
 
 
+def test_brand_in_the_answer_gets_its_usual_spelling() -> None:
+    fake = FakeLlm(answer(name_query="макдональдс"))
+
+    assert parse(QueryParser(fake.client)).filters.name_query == "McDonald's"
+
+
 def test_answer_in_a_code_fence_is_accepted() -> None:
     fake = FakeLlm(answer(f"Here it is:\n```json\n{json.dumps(VALID_ANSWER)}\n```"))
 
