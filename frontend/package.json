@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "api-types": "openapi-typescript http://127.0.0.1:8000/openapi.json --output lib/api/schema.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test --config playwright.smoke.config.ts smoke.spec",
+    "screenshots": "playwright test --config playwright.smoke.config.ts screenshots.spec"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",

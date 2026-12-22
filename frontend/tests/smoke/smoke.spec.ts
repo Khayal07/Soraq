@@ -1,0 +1,35 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { SearchResponse } from "@/lib/api/types";
+
+/** Searches through the page and returns what the real API answered. */
+async function search(page: Page, query: string): Promise<SearchResponse> {
+  const answer = page.waitForResponse("**/api/search");
+  await page.goto(`/?${new URLSearchParams({ q: query })}`);
+  return (await (await answer).json()) as SearchResponse;
+}
+
+for (const [query, chip] of [
+  ["yaxında çayxana", "çayxana"],
+  ["indi açıq bar", "indi açıq"],
+  ["qəlyan çəkmək istəyirəm", "qəlyanxana"],
+] as const) {
+  test(query, async ({ page }) => {
+    const { parser, results } = await search(page, query);
+    expect(parser).toBe("fallback"); // the LLM wasn't asked, so this was free
+    expect(results.length).toBeGreaterThan(0);
+    await expect(page.locator("main ol > li")).toHaveCount(results.length);
+    await expect(page.getByRole("listitem").filter({ hasText: new RegExp(`^${chip}$`) })).toBeVisible();
+  });
+}
+
+test("the longest query that the API accepts passes, in any alphabet", async ({ page }) => {
+  const { filters } = await search(page, "ə".repeat(300));
+  expect(filters).toBeTruthy();
+});
+
+test("the API's own refusal has a text", async ({ page }) => {
+  await page.goto("/");
+  const answer = await page.request.post("/api/search", { data: { query: "x", lat: 999, lng: 0 } });
+  expect(answer.status()).toBe(422);
+  expect(await answer.json()).toEqual({ error: "invalid" });
+});
