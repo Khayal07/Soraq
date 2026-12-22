@@ -1,4 +1,4 @@
-import { expect, HOME, test } from "./fixtures";
+import { expect, HOME, place, response, test } from "./fixtures";
 
 const FOUNTAIN_SQUARE = { lat: 40.371, lng: 49.8366 };
 
@@ -63,6 +63,21 @@ test("the button uses the location and repeats the search", async ({ page, app, 
   await page.getByRole("button", { name: "Yerimdən axtar" }).click();
   await expect(page.getByText("sənin yerin")).toBeVisible();
   await expect.poll(() => api.requests.at(-1)).toMatchObject({ query: "bar", lat: HOME.latitude });
+});
+
+test("the search point is never hidden, and doesn't block the glass below it", async ({ page, app, api }) => {
+  // Its glass stands right on top of Fountain Square.
+  api.answer = response({ results: [place({ name: "Tam burada", lat: 40.3709, lng: 49.8366 })] });
+  await page.goto("/?q=x");
+  await expect(app.marker("Tam burada")).toBeVisible();
+  await page.waitForTimeout(700);
+  const ring = (await page.getByTestId("point").boundingBox())!;
+  const order = (selector: string) =>
+    page.locator(selector).evaluate((element) => Number(element.closest<HTMLElement>(".maplibregl-marker")!.style.zIndex));
+  expect(await order("[data-testid=point]")).toBeGreaterThan(await order(".map-panel button[aria-pressed]"));
+  await page.mouse.click(ring.x + ring.width / 2, ring.y + ring.height / 2);
+  await expect(app.title("Tam burada")).toHaveAttribute("aria-pressed", "true");
+  expect(api.requests).toHaveLength(1);
 });
 
 test("a tap on the map moves the point and repeats the search", async ({ page, app, api }) => {

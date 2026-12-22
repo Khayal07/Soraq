@@ -46,7 +46,7 @@ export function Glass({
 /** Where the search starts from: a ring with a dot, unlike any glass. */
 export function PointMark() {
   return (
-    <svg viewBox="0 0 28 28" aria-hidden="true" className="size-7">
+    <svg viewBox="0 0 28 28" aria-hidden="true" data-testid="point" className="size-7">
       <circle cx="14" cy="14" r="10" fill="var(--surface)" stroke="var(--halo)" strokeWidth="7" />
       <circle cx="14" cy="14" r="10" fill="var(--surface)" stroke="var(--ink)" strokeWidth="3" />
       <circle cx="14" cy="14" r="4" fill="var(--ink)" />

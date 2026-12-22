@@ -141,7 +141,8 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
             <ZoomButton label={t.map.zoomIn} sign="M12 5V19M5 12H19" onClick={() => map.zoomIn()} />
             <ZoomButton label={t.map.zoomOut} sign="M5 12H19" onClick={() => map.zoomOut()} />
           </div>
-          <OnMap map={map} at={point} anchor="center" order={1}>
+          {/* On top of everything, but a tap goes through to the glass below. */}
+          <OnMap map={map} at={point} anchor="center" order={200}>
             <PointMark />
           </OnMap>
           {places.map((place, index) => {
@@ -160,7 +161,7 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
                   aria-label={`${placeTitle(place, language)}, ${t.status[place.open_status]}`}
                   aria-pressed={isSelected}
                   onClick={() => onSelect(place.id)}
-                  className="flex min-h-11 min-w-11 items-end justify-center"
+                  className="pointer-events-auto flex min-h-11 min-w-11 items-end justify-center"
                 >
                   <Glass
                     status={place.open_status}
@@ -206,7 +207,11 @@ function OnMap({
   order: number;
   children: ReactNode;
 }) {
-  const [element] = useState(() => document.createElement("div"));
+  const [element] = useState(() => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "pointer-events-none"; // only the buttons inside can be tapped
+    return wrapper;
+  });
   const { lat, lng } = at;
 
   const marker = useRef<Marker | null>(null);
