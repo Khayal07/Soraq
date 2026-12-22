@@ -1,51 +1,51 @@
 venue_name,osm_type,osm_id,osm_name,category,score,status,reason,review
-Nur Lounge (Fairmont Baku),node,3713207308,Ramin Nur Şadlıq Sarayı,restaurant,0.8,ambiguous,"only a part of the name matches; on another street: Nur Kafe (2 Aprel \ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.), NUR Lounge Ağ Şəhər (2-ci fəvvarələr küçəsi)",
+Nur Lounge (Fairmont Baku),node,3713207308,Ramin Nur Şadlıq Sarayı,restaurant,0.8,ambiguous,"only a part of the name matches; on another street: Nur Kafe (2 Aprel \ Pişəvari küç.), Nur Restoran (Kürdəxanı şossesi), Nur Kafe (Məhərrəm Seyidov küç.), NUR Lounge Ağ Şəhər (2-ci fəvvarələr küçəsi)",reject
 Malacannes,node,5840357560,MALACANNES,restaurant,1.0,matched,"same name, the only one; street not known",
 Basqa yer,,,,,,no_match,no place with a similar name,
 Cafe el Toro,,,,,,no_match,no place with a similar name,
-Magic club,node,7006580086,Alximik Magic Bar,bar,0.8,ambiguous,only a part of the name matches,
-Cay Evi 145,node,4316817496,145Çay Evi,chayxana,1.0,ambiguous,chain with several branches,
+Magic club,node,7006580086,Alximik Magic Bar,bar,0.8,ambiguous,only a part of the name matches,reject
+Cay Evi 145,node,4316817496,145Çay Evi,chayxana,1.0,ambiguous,chain with several branches,accept
 Anazya,,,,,,no_match,no place with a similar name,
 Passage 1901,,,,,,no_match,no place with a similar name,
 Passion club,,,,,,no_match,no place with a similar name,
 Shisha Club,,,,,,no_match,no place with a similar name,
 5 Hundred,,,,,,no_match,no place with a similar name,
-Saperavi,node,4820560721,Saperavi Gürcü Mətbəxi,restaurant,0.8,ambiguous,only a part of the name matches,
-Movida lounge and dining,node,4588489192,Movida Restoran,restaurant,1.0,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),
-Movida lounge and dining,way,287046719,Movida Plaza,restaurant,0.8,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),
-Movida lounge and dining,node,4198247449,Movida Plaza,restaurant,0.8,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),
+Saperavi,node,4820560721,Saperavi Gürcü Mətbəxi,restaurant,0.8,ambiguous,only a part of the name matches,reject
+Movida lounge and dining,node,4588489192,Movida Restoran,restaurant,1.0,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),accept
+Movida lounge and dining,way,287046719,Movida Plaza,restaurant,0.8,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),reject
+Movida lounge and dining,node,4198247449,Movida Plaza,restaurant,0.8,ambiguous,several places with this name; on another street: Movida Pub (Bahruz Nuriyev),reject
 High Boost Restaurant & Lounge,node,9773585541,High Boost Restoran,restaurant,1.0,matched,"same name, the only one; street not known",
 Maya Mexican Restaurant & Bar,,,,,,no_match,no place with a similar name,
 Avaz Dining & Lounge,,,,,,no_match,no place with a similar name,
 Cafe Vienna Baku,,,,,,no_match,no place with a similar name,
-Mojo club,node,4772688013,Mojo,bar,1.0,ambiguous,several places with this name,
-Mojo club,node,14008536771,MOJO Beach Club,restaurant,0.8,ambiguous,several places with this name,
-Mugam club,way,1063385686,Muğam Restoran,restaurant,1.0,ambiguous,several places with this name; on another street: Muğam Ocağı Restoran (Babək pr.),
-Mugam club,node,3034051293,Mugam Club Restaurant,restaurant,1.0,ambiguous,several places with this name; on another street: Muğam Ocağı Restoran (Babək pr.),
+Mojo club,node,4772688013,Mojo,bar,1.0,ambiguous,several places with this name,accept
+Mojo club,node,14008536771,MOJO Beach Club,restaurant,0.8,ambiguous,several places with this name,reject
+Mugam club,way,1063385686,Muğam Restoran,restaurant,1.0,ambiguous,several places with this name; on another street: Muğam Ocağı Restoran (Babək pr.),reject
+Mugam club,node,3034051293,Mugam Club Restaurant,restaurant,1.0,ambiguous,several places with this name; on another street: Muğam Ocağı Restoran (Babək pr.),accept
 Arabica Lounge,,,,,,no_match,no place with a similar name,
-Pakhlava,node,4366727290,Pakhlava,bar,1.0,ambiguous,several places with this name; this one is on the same street,
-Pakhlava,node,4509010282,Paxlava Kafe,cafe,1.0,ambiguous,several places with this name; this one is on the same street,
-Pakhlava,node,5138972921,Paxlava Kafe,cafe,1.0,ambiguous,several places with this name,
-Pakhlava,node,6525306987,Pakhlava House,cafe,0.8,ambiguous,several places with this name,
+Pakhlava,node,4366727290,Pakhlava,bar,1.0,ambiguous,several places with this name; this one is on the same street,accept
+Pakhlava,node,4509010282,Paxlava Kafe,cafe,1.0,ambiguous,several places with this name; this one is on the same street,reject
+Pakhlava,node,5138972921,Paxlava Kafe,cafe,1.0,ambiguous,several places with this name,reject
+Pakhlava,node,6525306987,Pakhlava House,cafe,0.8,ambiguous,several places with this name,reject
 Chanag Gala,node,1430715707,Çanaqqala Restoranı,restaurant,1.0,matched,"same name, the only one; street not known",
 Cafe park Chinar,node,4487100089,Park Çinar kafe,cafe,1.0,matched,"same name, the only one; street not known",
 Women Cafe Mandarin,,,,,,no_match,no place with a similar name,
 Come In Club,,,,,,no_match,no place with a similar name,
-Palid cafe & restaurant,node,4396623056,Palid Kafe,cafe,1.0,ambiguous,several places with this name,
-Palid cafe & restaurant,node,11167593574,Palıd Restoran,restaurant,1.0,ambiguous,several places with this name,
+Palid cafe & restaurant,node,4396623056,Palid Kafe,cafe,1.0,ambiguous,several places with this name,reject
+Palid cafe & restaurant,node,11167593574,Palıd Restoran,restaurant,1.0,ambiguous,several places with this name,reject
 Xurma,node,4718300592,Xurma,bar,1.0,matched,"same name, the only one; street not known",
-Hollywood (entertainment center),node,11266857871,hollywood,restaurant,1.0,ambiguous,chain with several branches,
-Hollywood (entertainment center),node,4512306333,Hollywood Cinema Restoranı,restaurant,0.8,ambiguous,chain with several branches,
-Hollywood (entertainment center),node,4546991193,Hollywood Şadlıq Sarayı,restaurant,0.8,ambiguous,chain with several branches,
-Hollywood (entertainment center),node,13189421684,Badam Lounge by Hollywood,restaurant,0.8,ambiguous,chain with several branches,
-Pitstop Shisha & Lounge,node,5659140521,Pit Stop,restaurant,1.0,matched,"same name, the only one; street not known",
-Passage 145,node,5724653321,Passage 145,restaurant,1.0,ambiguous,chain with several branches,
-Çay Bağı 145 (Tea Garden 145),way,624702751,Chay Baghi 145,cafe,1.0,ambiguous,chain with several branches,
-Liman Terrace Lounge & Restaurant,node,3120339012,Liman,cafe,0.8,ambiguous,only a part of the name matches,
-Liman Terrace Lounge & Restaurant,node,4589642393,Terrace lounge,cafe,0.8,ambiguous,only a part of the name matches,
-Liman Terrace Lounge & Restaurant,node,5995925787,TERRACE lounge,cafe,0.8,ambiguous,only a part of the name matches,
-Liman Terrace Lounge & Restaurant,node,11298590187,Liman Kafe,cafe,0.8,ambiguous,only a part of the name matches,
-Nalbaki,node,9828954395,Nəlbəki Restoranı,restaurant,1.0,ambiguous,several places with this name,
-Nalbaki,node,9967260050,Nəlbəki Restoranı,restaurant,1.0,ambiguous,several places with this name,
-Arena Sports Bar,node,10302993992,Arena Pub,bar,0.8,ambiguous,only a part of the name matches,
-FRIENDS Game & Cinema Center,node,11881148526,Friends,cafe,0.8,ambiguous,only a part of the name matches; on another street: Friends (Məhəmməd Əmin Rəsulzadə küç.),
+Hollywood (entertainment center),node,11266857871,hollywood,restaurant,1.0,ambiguous,chain with several branches,reject
+Hollywood (entertainment center),node,4512306333,Hollywood Cinema Restoranı,restaurant,0.8,ambiguous,chain with several branches,reject
+Hollywood (entertainment center),node,4546991193,Hollywood Şadlıq Sarayı,restaurant,0.8,ambiguous,chain with several branches,reject
+Hollywood (entertainment center),node,13189421684,Badam Lounge by Hollywood,restaurant,0.8,ambiguous,chain with several branches,reject
+Pitstop Shisha & Lounge,node,5659140521,Pit Stop,restaurant,1.0,matched,"same name, the only one; street not known",reject
+Passage 145,node,5724653321,Passage 145,restaurant,1.0,ambiguous,chain with several branches,accept
+Çay Bağı 145 (Tea Garden 145),way,624702751,Chay Baghi 145,cafe,1.0,ambiguous,chain with several branches,accept
+Liman Terrace Lounge & Restaurant,node,3120339012,Liman,cafe,0.8,ambiguous,only a part of the name matches,reject
+Liman Terrace Lounge & Restaurant,node,4589642393,Terrace lounge,cafe,0.8,ambiguous,only a part of the name matches,reject
+Liman Terrace Lounge & Restaurant,node,5995925787,TERRACE lounge,cafe,0.8,ambiguous,only a part of the name matches,reject
+Liman Terrace Lounge & Restaurant,node,11298590187,Liman Kafe,cafe,0.8,ambiguous,only a part of the name matches,reject
+Nalbaki,node,9828954395,Nəlbəki Restoranı,restaurant,1.0,ambiguous,several places with this name,accept
+Nalbaki,node,9967260050,Nəlbəki Restoranı,restaurant,1.0,ambiguous,several places with this name,accept
+Arena Sports Bar,node,10302993992,Arena Pub,bar,0.8,ambiguous,only a part of the name matches,reject
+FRIENDS Game & Cinema Center,node,11881148526,Friends,cafe,0.8,ambiguous,only a part of the name matches; on another street: Friends (Məhəmməd Əmin Rəsulzadə küç.),reject
