@@ -2,12 +2,13 @@
 
 import { Map as MapLibreMap, Marker, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { SearchResult } from "@/lib/api/types";
 import type { Coordinates } from "@/lib/baku";
 import { placeTitle } from "@/lib/format";
 import { mapStyle, type Theme } from "@/lib/map-style";
+import { MAX_ZOOM, separatingZoom, sideBySide } from "@/lib/overlap";
 import type { SearchPoint } from "@/lib/search-controller";
 import { Glass, PointMark } from "./glass";
 import { useLanguage } from "./language";
@@ -44,6 +45,7 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
   const pick = useRef(onPick);
   const style = useMemo(() => mapStyle(theme, language), [theme, language]);
   const start = useRef({ point, style });
+  const offsets = useMemo(() => sideBySide(places), [places]);
 
   useEffect(() => {
     pick.current = onPick;
@@ -58,6 +60,7 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
         center: start.current.point,
         zoom: START_ZOOM,
         minZoom: 8,
+        maxZoom: MAX_ZOOM,
         maxBounds: LIMITS,
         attributionControl: false,
         dragRotate: false,
@@ -116,20 +119,30 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
     );
   }, [map, places, lat, lng]);
 
-  // Bring a place that was selected in the list into view.
-  useEffect(() => {
-    const place = places.find(({ id }) => id === selectedId);
+  /** Brings a place into view, and closer until no other glass overlaps it. */
+  const reveal = useCallback((id: number) => {
+    const place = places.find((item) => item.id === id);
     if (!map || !place) return;
+    const zoom = separatingZoom(places, offsets, id, map.getZoom());
+    if (zoom > map.getZoom()) {
+      map.easeTo({ center: place, zoom });
+      return;
+    }
     const { x, y } = map.project(place);
     const { clientWidth, clientHeight } = map.getContainer();
     const isVisible =
       x > EDGE && x < clientWidth - EDGE && y > EDGE + GLASS_HEIGHT && y < clientHeight - EDGE;
     if (!isVisible) map.easeTo({ center: place });
-  }, [map, places, selectedId]);
+  }, [map, places, offsets]);
+
+  useEffect(() => {
+    if (selectedId !== null) reveal(selectedId);
+  }, [reveal, selectedId]);
 
   return (
     <>
-      <div ref={container} className="size-full" />
+      {/* A layer of its own, so that no glass covers the buttons and the credits. */}
+      <div ref={container} className="isolate size-full" />
       {hasFailed && (
         <p role="status" className="absolute inset-x-0 top-0 bg-surface px-4 py-3">
           {t.map.failed}
@@ -153,14 +166,16 @@ export default function ResultsMap({ places, point, selectedId, onSelect, onPick
                 map={map}
                 at={place}
                 anchor="bottom"
-                // The best places lie on top of the others, and the selected one on top of all.
-                order={isSelected ? 100 : 50 - index}
+                offset={offsets.get(place.id)}
+                // The best places lie on top. The selected glass is larger, so it would hide
+                // others completely: it lies below them and still sticks out.
+                order={isSelected ? 1 : 100 - index}
               >
                 <button
                   type="button"
                   aria-label={`${placeTitle(place, language)}, ${t.status[place.open_status]}`}
                   aria-pressed={isSelected}
-                  onClick={() => onSelect(place.id)}
+                  onClick={() => (isSelected ? reveal(place.id) : onSelect(place.id))}
                   className="pointer-events-auto flex min-h-11 min-w-11 items-end justify-center"
                 >
                   <Glass
@@ -198,12 +213,15 @@ function OnMap({
   map,
   at,
   anchor,
+  offset = 0,
   order,
   children,
 }: {
   map: MapLibreMap;
   at: Coordinates;
   anchor: "center" | "bottom";
+  /** Pixels to the right of the position */
+  offset?: number;
   order: number;
   children: ReactNode;
 }) {
@@ -217,10 +235,10 @@ function OnMap({
   const marker = useRef<Marker | null>(null);
 
   useEffect(() => {
-    const created = new Marker({ element, anchor }).setLngLat([lng, lat]).addTo(map);
+    const created = new Marker({ element, anchor, offset: [offset, 0] }).setLngLat([lng, lat]).addTo(map);
     marker.current = created;
     return () => void created.remove();
-  }, [map, element, anchor, lat, lng]);
+  }, [map, element, anchor, offset, lat, lng]);
 
   useEffect(() => {
     marker.current?.getElement().style.setProperty("z-index", String(order));

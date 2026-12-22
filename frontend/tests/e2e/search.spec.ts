@@ -1,5 +1,6 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, HOME, place, PLACES, response, test } from "./fixtures";
-import { unsupported } from "../unit/sample";
+import { notUnderstood, unsupported } from "../unit/sample";
 
 test("search with Enter, with the button and with an example", async ({ page, app, api }) => {
   await page.goto("/");
@@ -79,7 +80,9 @@ test("a marker highlights its row, and a row its marker", async ({ page, app }) 
 });
 
 test("on a phone the map stays in view while the list scrolls", async ({ page, app, api }) => {
-  const results = Array.from({ length: 20 }, (_, id) => place({ id, name: `Yer ${id}` }));
+  const results = Array.from({ length: 20 }, (_, id) => 
+    place({ id, name: `Yer ${id}`, lat: 40.372 - id * 0.0005 }),
+  );
   api.answer = response({ results });
   await page.goto("/?q=x");
   await app.title("Yer 19").click();
@@ -109,6 +112,93 @@ test("no glass lies under the zoom buttons", async ({ page, app, api }) => {
       return glass.x + glass.width;
     })
     .toBeLessThanOrEqual(zoom.x);
+});
+
+test("a glass that is dragged there goes under the zoom buttons and the credits", async ({ page, app, api }) => {
+  api.answer = response({ results: [place({ name: "Tək" })] });
+  await page.goto("/?q=x");
+  const middle = async (locator: Locator) => {
+    const { x, y, width, height } = (await locator.boundingBox())!;
+    return { x: x + width / 2, y: y + height / 2 };
+  };
+  const targets = [
+    app.map.getByRole("button", { name: "Yaxınlaşdır" }),
+    app.map.getByRole("link", { name: "© OpenStreetMap contributors" }),
+  ];
+  for (const target of targets) {
+    await expect(app.marker("Tək")).toBeInViewport();
+    const [from, to, map] = [await middle(app.marker("Tək")), await middle(target), (await app.map.boundingBox())!];
+    // Drags the map, not the glass, by the same distance.
+    const start = to.x > from.x ? map.x + 15 : map.x + map.width - 15;
+    const height = map.y + map.height * 0.55; // below the zoom buttons
+    await page.mouse.move(start, height);
+    await page.mouse.down();
+    await page.mouse.move(start + to.x - from.x, height + to.y - from.y, { steps: 5 });
+    await page.waitForTimeout(100); // a drag that ends standing still doesn't glide on
+    await page.mouse.up();
+    const glass = await middle(app.marker("Tək"));
+    expect(Math.hypot(glass.x - to.x, glass.y - to.y)).toBeLessThan(15);
+    const isOnTop = await target.evaluate(
+      (element, { x, y }) => element.contains(document.elementFromPoint(x, y)),
+      to,
+    );
+    expect(isOnTop).toBe(true);
+  }
+});
+
+test.describe("glasses close together", () => {
+  // The first two are at the same spot, the third is 8 m away. The last keeps the map zoomed out.
+  const crowded = [
+    place({ id: 1, name: "Bir", lat: 40.3722, lng: 49.8371 }),
+    place({ id: 2, name: "İki", lat: 40.3722, lng: 49.8371 }),
+    place({ id: 3, name: "Üç", lat: 40.37227, lng: 49.8371 }),
+    place({ id: 4, name: "Uzaq", lat: 40.3622, lng: 49.8471 }),
+  ];
+
+  /** The places whose glass can be tapped in its middle. */
+  const reachable = (page: Page) =>
+    page.locator(".map-panel button[aria-pressed]").evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          const { x, y, width, height } = button.querySelector("svg")!.getBoundingClientRect();
+          return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        })
+        .map((button) => button.getAttribute("aria-label")!.split(",")[0]),
+    );
+
+  test("a tap zooms in until they are apart", async ({ page, app, api }) => {
+    api.answer = response({ results: crowded });
+    await page.goto("/?q=x");
+    await expect(app.marker("Uzaq")).toBeInViewport();
+    expect(await reachable(page)).not.toEqual(expect.arrayContaining(["Bir", "İki", "Üç"]));
+
+    await app.marker("Bir").click();
+    await expect.poll(() => reachable(page)).toEqual(expect.arrayContaining(["Bir", "İki", "Üç"]));
+    for (const name of ["İki", "Üç"]) {
+      await app.marker(name).click();
+      await expect(app.title(name)).toHaveAttribute("aria-pressed", "true");
+    }
+  });
+
+  test("the selected glass never hides another one", async ({ page, app, api }) => {
+    api.answer = response({ results: crowded });
+    await page.goto("/?q=x");
+    await app.title("Üç").click();
+    await expect.poll(() => reachable(page)).toEqual(expect.arrayContaining(["Bir", "İki", "Üç"]));
+
+    // Also after zooming out again, when they do overlap
+    for (let step = 0; step < 5; step++) {
+      await app.map.getByRole("button", { name: "Uzaqlaşdır" }).click();
+      const order = (name: string) =>
+        app.marker(name).evaluate((button) =>
+          Number(button.closest<HTMLElement>(".maplibregl-marker")!.style.zIndex),
+        );
+      expect(await order("Üç")).toBeLessThan(Math.min(await order("Bir"), await order("İki")));
+    }
+    // A tap on the selected glass separates them again.
+    await app.marker("Üç").press("Enter");
+    await expect.poll(() => reachable(page)).toEqual(expect.arrayContaining(["Bir", "İki", "Üç"]));
+  });
 });
 
 test("a marker never moves the search point", async ({ page, app, api }) => {
@@ -155,6 +245,59 @@ test("empty results and an unsupported query offer a way on", async ({ page, app
   api.answer = response({ results: PLACES });
   await page.getByRole("button", { name: "yaxında çayxana" }).click();
   await expect(app.rows).toHaveCount(3);
+});
+
+test("says so when nobody understood the query, and shows no places", async ({ page, app, api }) => {
+  api.answer = notUnderstood;
+  await page.goto("/?q=hava");
+  for (const [language, text] of [
+    ["AZ, Azərbaycanca", "Nə axtardığını başa düşmədik"],
+    ["RU, Русский", "Не поняли, что ты ищешь"],
+    ["EN, English", "We didn't understand what you're looking for"],
+  ] as const) {
+    await page.getByRole("button", { name: language }).click();
+    await expect(app.notices).toContainText(text);
+  }
+  await expect(app.notices).not.toContainText("never shown");
+  await expect(app.rows).toHaveCount(0);
+  await expect(app.map.locator("button[aria-pressed]")).toHaveCount(0);
+  api.answer = response({ results: PLACES });
+  await page.getByRole("button", { name: "tea house nearby" }).click();
+  await expect(app.rows).toHaveCount(3);
+});
+
+test("the reasons are the requested attributes only", async ({ page, app, api }) => {
+  api.answer = response({
+    applied: { categories: ["cafe"], attributes: ["wifi"], open_now: true },
+    results: [
+      place({ id: 1, name: "Var", category: "cafe", open_status: "open", attributes: { wifi: true } }),
+      place({ id: 2, name: "Bilinmir", category: "cafe", open_status: "open" }),
+    ],
+  });
+  await page.goto("/?q=x");
+  await expect(app.row("Var")).toContainText("Uyğundur: Wi-Fi");
+  await expect(app.row("Bilinmir")).toContainText("Kafe, açıqdır");
+  await expect(app.row("Bilinmir")).not.toContainText("Uyğundur");
+});
+
+test("two places are in sight after a search", async ({ page, app, api }) => {
+  const full = {
+    address: "Rəzulzadə küçəsi 12",
+    phone: "+994 70 351 15 50",
+    website: "https://www.facebook.com/OldCity1995Clubofficial",
+    attributes: { wifi: true, late_night: true },
+  };
+  api.answer = response({
+    applied: { categories: ["bar"], attributes: ["wifi"], radius_m: 3000, radius_expanded: true },
+    results: [1, 2, 3].map((id) => place({ id, name: `Bar ${id}`, open_status: "open", ...full })),
+  });
+  await page.goto("/");
+  await app.search("wifi olan bar"); // the browser denies the location, which adds a notice
+  await expect(app.rows).toHaveCount(3);
+  await expect(page.getByText("Fəvvarələr meydanından axtarırıq")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(app.title("Bar 1")).toBeInViewport({ ratio: 1 });
+  await expect(app.title("Bar 2")).toBeInViewport({ ratio: 1 });
 });
 
 test("a problem has a text and a way to try again", async ({ page, app, api }) => {
