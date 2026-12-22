@@ -1,14 +1,21 @@
 import type { Coordinates } from "./baku";
 
-/** Names, sites and phones come from OpenStreetMap, where anybody can write anything. */
+/** Names, sites and phones come from open data, where anybody can write anything. */
 
 export type Link = { href: string; label: string };
 
 const HAS_SCHEME = /^https?:\/\//i;
 const BARE_DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/i;
+const SOCIAL: [RegExp, string][] = [
+  [/(^|\.)(facebook|fb)\.com$/, "Facebook"],
+  [/(^|\.)instagram\.com$/, "Instagram"],
+];
 const PHONE = /^[\d\s().+-]+$/;
 
-/** A safe http(s) link, or null. "www.a.az" becomes "https://www.a.az". */
+/**
+ * A safe http(s) link, or null. "www.a.az" becomes "https://www.a.az". A page on Facebook or
+ * Instagram is called that, because it isn't the place's own site.
+ */
 export function webLink(raw: string | null): Link | null {
   const text = (raw ?? "").split(";")[0]!.trim();
   if (!HAS_SCHEME.test(text) && !BARE_DOMAIN.test(text)) return null;
@@ -20,6 +27,8 @@ export function webLink(raw: string | null): Link | null {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   if (url.username || url.password) return null;
+  const social = SOCIAL.find(([host]) => host.test(url.hostname));
+  if (social) return { href: url.href, label: social[1] };
   const path = url.pathname.replace(/\/$/, "");
   return { href: url.href, label: url.hostname.replace(/^www\./, "") + path };
 }

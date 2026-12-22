@@ -20,6 +20,11 @@ export function place(changes: Partial<SearchResult> = {}): SearchResult {
     score: 0.7,
     match_reasons: ["never shown"],
     sources: [],
+    source: "osm",
+    // Edited in OSM lately: the card says nothing about it
+    confirmed: true,
+    confirmed_at: "2026-03-01",
+    confirmed_by: "osm_edit",
     ...changes,
   };
 }

@@ -1,5 +1,5 @@
 import type { Attribute, FactSource, SearchResponse, SearchResult } from "./api/types";
-import { formatDistance } from "./format";
+import { formatDistance, formatMonth } from "./format";
 import { dictionaries, type Language } from "./i18n";
 
 /** What the API understood and found, as short texts. Built from its fields, never its English. */
@@ -103,6 +103,26 @@ export function otherAttributes(
     .filter((item) => place.attributes[item] && !applied?.attributes.includes(item))
     .filter((item) => !(item === "hookah" && place.category === "hookah_lounge"))
     .map((item) => texts[item].yes);
+}
+
+/** One note above the list instead of the same note on every card. */
+export function allUnconfirmed({ results }: SearchResponse): boolean {
+  return results.length > 0 && results.every(({ confirmed }) => !confirmed);
+}
+
+/**
+ * Whether somebody checked that the place still exists. An edit in OpenStreetMap may be about
+ * anything, so on its own it gives neither a warning nor a promise.
+ */
+export function checkNote(
+  place: SearchResult,
+  response: SearchResponse,
+  language: Language,
+): string | null {
+  const t = dictionaries[language].checks;
+  if (!place.confirmed) return allUnconfirmed(response) ? null : t.unconfirmed;
+  if (place.confirmed_by !== "hand_check" || !place.confirmed_at) return null;
+  return t.checked(formatMonth(place.confirmed_at, language));
 }
 
 export function oldListing({ confidence }: FactSource): boolean {

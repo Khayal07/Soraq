@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { chips, emptyText, matches, notices, oldListing, otherAttributes } from "@/lib/understood";
+import {
+  allUnconfirmed,
+  checkNote,
+  chips,
+  emptyText,
+  matches,
+  notices,
+  oldListing,
+  otherAttributes,
+} from "@/lib/understood";
+import { dictionaries, languages, type Language } from "@/lib/i18n";
 import { place, plain, response } from "./sample";
 
 const labels = (items: { label: string }[]) => plain(items.map((item) => item.label));
@@ -158,4 +168,42 @@ it("low and medium confidence are an old listing, high is not", () => {
   expect(
     (["low", "medium", "high"] as const).map((confidence) => oldListing({ ...source, confidence })),
   ).toEqual([true, true, false]);
+});
+
+describe("whether a place was checked", () => {
+  const edited = place({ id: 1 });
+  const unconfirmed = place({ id: 2, confirmed: false, confirmed_at: null, confirmed_by: null });
+  const checked = place({ id: 3, confirmed_at: "2026-12-20", confirmed_by: "hand_check" });
+
+  it("is on the card in a mixed list", () => {
+    const mixed = response({ results: [edited, unconfirmed, checked] });
+    const texts = (language: Language) => mixed.results.map((item) => checkNote(item, mixed, language));
+
+    expect(allUnconfirmed(mixed)).toBe(false);
+    expect(plain(texts("az"))).toEqual([null, "Son vaxtlar yoxlanmayıb", "Yoxlanılıb: dekabr 2026"]);
+    expect(plain(texts("ru"))).toEqual([null, "Давно не проверяли", "Проверено: декабрь 2026"]);
+    expect(plain(texts("en"))).toEqual([null, "Not checked recently", "Checked: December 2026"]);
+  });
+
+  it("is said once if it is true for the whole list", () => {
+    const all = response({ results: [unconfirmed, { ...unconfirmed, id: 4 }] });
+
+    expect(allUnconfirmed(all)).toBe(true);
+    expect(all.results.map((item) => checkNote(item, all, "az"))).toEqual([null, null]);
+  });
+
+  it("is not said about an empty list", () => {
+    expect(allUnconfirmed(response({ results: [] }))).toBe(false);
+  });
+
+  it("speaks of one place in the singular", () => {
+    const text = (count: number) => languages.map((item) => dictionaries[item].checks.allUnconfirmed(count));
+
+    expect(text(1)).toEqual([
+      "Bu yer son vaxtlar yoxlanmayıb",
+      "Это место давно не проверяли",
+      "This place hasn't been checked recently",
+    ]);
+    expect(text(8)[0]).toBe("Bu yerlər son vaxtlar yoxlanmayıb");
+  });
 });

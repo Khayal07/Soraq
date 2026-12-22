@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { searchPlaces } from "@/lib/api/search";
 import type { SearchResult } from "@/lib/api/types";
@@ -98,7 +99,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
         <div className="flex-1">
           <Results state={state} onSelect={select} onSearch={search} />
         </div>
-        <footer className="px-4 py-4 text-sm text-muted">
+        <footer className="flex flex-wrap gap-x-5 px-4 py-4 text-sm text-muted">
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
@@ -107,6 +108,15 @@ function Search({ initialQuery }: { initialQuery: string }) {
           >
             © OpenStreetMap contributors
           </a>
+          <Link
+            href="/credits"
+            target="_blank"
+            rel="noopener noreferrer"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+          >
+            {t.credits.link}
+          </Link>
         </footer>
       </main>
       {/* After the list, so that a keyboard reaches the places before 20 markers. */}

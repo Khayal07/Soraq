@@ -47,6 +47,13 @@ export interface Dictionary {
     oldListing: string;
     newTab: string;
   };
+  checks: {
+    unconfirmed: string;
+    allUnconfirmed: (count: number) => string;
+    checked: (month: string) => string;
+  };
+  /** January first, as they stand before a year. */
+  months: string[];
   status: Record<OpenStatus, string>;
   loading: string;
   slow: string;
@@ -66,6 +73,18 @@ export interface Dictionary {
   blank: string;
   errors: Record<SearchErrorCode, Message>;
   map: { label: string; loading: string; failed: string; zoomIn: string; zoomOut: string };
+  credits: {
+    link: string;
+    title: string;
+    back: string;
+    intro: string;
+    osm: string;
+    overture: string;
+    licence: string;
+    merged: string;
+    method: string;
+    mistakes: string;
+  };
   categories: Record<Category, string>;
   attributes: Record<Attribute, { yes: string; no: string }>;
 }

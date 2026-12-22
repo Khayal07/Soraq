@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { SearchResponse, SearchResult } from "@/lib/api/types";
 import { capitalize, formatDistance, placeTitle } from "@/lib/format";
 import { directionsLink, phoneLinks, webLink } from "@/lib/links";
-import { matches, oldListing, otherAttributes } from "@/lib/understood";
+import { checkNote, matches, oldListing, otherAttributes } from "@/lib/understood";
 import { Glass } from "./glass";
 import { useLanguage } from "./language";
 
@@ -27,6 +27,7 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
   const { yes, no } = matches(place, response, language);
   const also = otherAttributes(place, response, language);
   const site = webLink(place.website);
+  const note = checkNote(place, response, language);
   const isUnnamed = title === capitalize(t.categories[place.category], language);
 
   return (
@@ -61,6 +62,7 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
           </span>
         </p>
         {place.address && <p className="text-muted wrap-anywhere">{place.address}</p>}
+        {note && <p className={place.confirmed ? "" : "text-muted"}>{note}</p>}
 
         {yes.length > 0 && (
           <p className="mt-1">
@@ -95,7 +97,11 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
               {label}
             </a>
           ))}
-          {site && <OutsideLink href={site.href}>{site.label}</OutsideLink>}
+          {site && (
+            <OutsideLink href={site.href} context={title}>
+              {site.label}
+            </OutsideLink>
+          )}
         </div>
       </div>
     </li>

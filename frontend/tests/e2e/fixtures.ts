@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page, type Route } from "@playwright/test";
 import type { SearchRequest, SearchResponse } from "@/lib/api/types";
 import { place, response } from "../unit/sample";
@@ -60,6 +61,8 @@ export class App {
   readonly submit = this.page.getByRole("button", { name: "Axtar", exact: true });
   readonly rows = this.page.locator("main ol > li");
   readonly notices = this.page.getByRole("main");
+  /** About the results. The line about the search point is another status. */
+  readonly status = this.page.getByRole("main").getByRole("status");
   readonly map = this.page.locator(".map-panel");
 
   /** Without a location question: the browser has no permission, and a denied one is quick. */
@@ -85,4 +88,12 @@ export class App {
     const box = (await this.map.boundingBox())!;
     await this.page.mouse.click(box.x + box.width * x, box.y + box.height * y);
   }
+}
+
+const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** What axe finds against WCAG 2.2 AA. */
+export async function problems(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
+  return violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`));
 }

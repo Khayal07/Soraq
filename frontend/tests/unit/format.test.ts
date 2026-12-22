@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDistance, placeTitle } from "@/lib/format";
+import { formatDistance, formatMonth, placeTitle } from "@/lib/format";
 import { directionsLink, phoneLinks, webLink } from "@/lib/links";
 import { isInBaku, FOUNTAIN_SQUARE } from "@/lib/baku";
 import { place, plain } from "./sample";
@@ -47,7 +47,7 @@ describe("webLink", () => {
     ["https://beat.az/", "https://beat.az/", "beat.az"],
     ["HTTP://www.Beat.az", "http://www.beat.az/", "beat.az"],
     ["www.saffron.az", "https://www.saffron.az/", "saffron.az"],
-    ["www.instagram.com/loccomatcha", "https://www.instagram.com/loccomatcha", "instagram.com/loccomatcha"],
+    ["www.instagram.com/loccomatcha", "https://www.instagram.com/loccomatcha", "Instagram"],
     [" https://a.az; https://b.az", "https://a.az/", "a.az"],
   ])("accepts %s", (raw, href, label) => {
     expect(webLink(raw)).toEqual({ href, label });
@@ -119,5 +119,28 @@ describe("isInBaku", () => {
     ["the open sea", 40.1, 50.3, false],
   ])("%s", (_, lat, lng, expected) => {
     expect(isInBaku({ lat, lng })).toBe(expected);
+  });
+});
+
+describe("formatMonth", () => {
+  it.each([
+    ["az", "2026-12-20", "dekabr 2026"],
+    ["ru", "2026-05-01", "май 2026"],
+    ["en", "2027-01-31", "January 2027"],
+  ] as const)("%s", (language, date, text) => {
+    expect(plain(formatMonth(date, language))).toBe(text);
+  });
+});
+
+describe("social pages are not called a website", () => {
+  it.each([
+    ["https://www.facebook.com/750882911663694", "Facebook"],
+    ["https://m.facebook.com/piartcafe/", "Facebook"],
+    ["fb.com/x", "Facebook"],
+    ["http://www.instagram.com/london_pub.baku/", "Instagram"],
+    ["https://notfacebook.com/x", "notfacebook.com/x"],
+    ["https://facebook.com.example.az", "facebook.com.example.az"],
+  ])("%s", (raw, label) => {
+    expect(webLink(raw)?.label).toBe(label);
   });
 });

@@ -1,14 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
-import { expect, place, PLACES, response, test } from "./fixtures";
+import { expect, place, PLACES, problems, response, test } from "./fixtures";
 import { unsupported } from "../unit/sample";
-
-const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function problems(page: Page): Promise<string[]> {
-  const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
-  return violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.html}`));
-}
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`accessible in the ${colorScheme} theme`, async ({ page, app, api }) => {

@@ -20,6 +20,12 @@ export function capitalize(text: string, language: Language): string {
   return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 }
 
+/** "2026-12-20" becomes "dekabr 2026". The day would promise more than a check can. */
+export function formatMonth(isoDate: string, language: Language): string {
+  const [year, month] = isoDate.split("-");
+  return `${dictionaries[language].months[Number(month) - 1]}\u00a0${year}`;
+}
+
 /** The name on the sign comes first. 122 places have no name at all. */
 export function placeTitle(
   place: Pick<SearchResult, "name" | "name_az" | "name_ru" | "name_en" | "category">,

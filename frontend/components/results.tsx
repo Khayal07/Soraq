@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { RESULT_LIMIT } from "@/lib/api/types";
 import type { SearchState } from "@/lib/search-controller";
-import { chips, emptyText, notices } from "@/lib/understood";
+import { allUnconfirmed, chips, emptyText, notices } from "@/lib/understood";
 import { useLanguage } from "./language";
 import { ResultRow } from "./result-row";
 
@@ -12,6 +12,8 @@ type Props = {
   onSelect: (id: number) => void;
   onSearch: (query: string) => void;
 };
+
+const NOTE_ID = "unconfirmed";
 
 /** Everything below the search box: examples, progress, problems or places. */
 export function Results({ state, onSelect, onSearch }: Props) {
@@ -57,6 +59,7 @@ export function Results({ state, onSelect, onSearch }: Props) {
 
   const { results } = response;
   const empty = results.length === 0 ? emptyText(response, language) : null;
+  const isUnconfirmed = allUnconfirmed(response);
   const count = results.length < RESULT_LIMIT ? t.results.count : t.results.first;
   return (
     <div aria-busy={phase === "loading"} className="aria-busy:opacity-60">
@@ -77,10 +80,12 @@ export function Results({ state, onSelect, onSearch }: Props) {
         <Message {...empty} />
       ) : (
         <>
-          <p role="status" className="border-b border-rule px-4 pb-2 text-muted">
-            {count(results.length)}
-          </p>
-          <ol>
+          {/* The note is part of the status, so a screen reader says it together with the count. */}
+          <div role="status" className="border-b border-rule px-4 pb-2 text-muted">
+            <p>{count(results.length)}</p>
+            {isUnconfirmed && <p id={NOTE_ID}>{t.checks.allUnconfirmed(results.length)}</p>}
+          </div>
+          <ol aria-describedby={isUnconfirmed ? NOTE_ID : undefined}>
             {results.map((place) => (
               <ResultRow
                 key={place.id}

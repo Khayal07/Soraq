@@ -128,7 +128,7 @@ export interface components {
         };
         /**
          * FactSource
-         * @description Where an attribute comes from, if not from OSM.
+         * @description Where an attribute comes from, if not from the source of the place.
          */
         FactSource: {
             attribute: components["schemas"]["Attribute"];
@@ -207,10 +207,17 @@ export interface components {
             phone: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "osm" | "overture";
+            /** Source Id */
+            source_id: string;
             /** Osm Type */
-            osm_type: string;
+            osm_type: string | null;
             /** Osm Id */
-            osm_id: number;
+            osm_id: number | null;
         };
         /**
          * SearchFilters
@@ -294,6 +301,17 @@ export interface components {
             website: string | null;
             /** Distance M */
             distance_m: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "osm" | "overture";
+            /** Confirmed */
+            confirmed: boolean;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Confirmed By */
+            confirmed_by: ("hand_check" | "osm_edit") | null;
             /**
              * Open Status
              * @enum {string}
