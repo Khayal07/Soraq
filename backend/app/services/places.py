@@ -127,8 +127,9 @@ def find_nearby(
 
 
 def get_place(session: Session, place_id: int) -> Row[Any] | None:
+    """None as well if a person found it closed."""
     columns = (*_SUMMARY_COLUMNS, Place.source, Place.source_id, Place.osm_type, Place.osm_id)
-    query = select(*columns).where(Place.id == place_id)
+    query = select(*columns).where(Place.id == place_id, not_closed())
     return session.execute(query).one_or_none()
 
 

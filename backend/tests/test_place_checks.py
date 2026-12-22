@@ -201,13 +201,15 @@ def test_results_say_who_confirmed_them(tmp_path: Path) -> None:
     assert list(found) == ["İki", "Dörd", "Bir", "Üç"]
 
 
-def test_closed_places_are_gone_everywhere(tmp_path: Path) -> None:
+def test_closed_places_are_gone_everywhere(session: Session, tmp_path: Path) -> None:
     import_lines(
         tmp_path, "osm,node/1,Bir,closed,2020-01-01,", "osm,node/4,Kafe,closed,2026-12-20,"
     )
 
     assert "Bir" not in results()  # "closed" doesn't expire
     assert results(categories=[], name_query="Bir", radius_m=None) == {}
+    closed_id = session.scalar(select(Place.id).where(Place.source_id == "node/1"))
+    assert client.get(f"/api/places/{closed_id}").status_code == 404
     nearby = client.get("/api/places/nearby", params={"lat": LAT, "lng": LNG}).json()
     assert [item["name"] for item in nearby] == ["İki", "Üç", "Dörd"]
     counts = {item["category"]: item["count"] for item in client.get("/api/categories").json()}

@@ -144,7 +144,7 @@ def select_places(session: Session, places: Sequence[OverturePlace]) -> Selectio
     for candidate in candidates:
         place = candidate.place
         names, phones = comparable_names(place.names), phone_keys(place.phone)
-        if is_duplicate(place.point, names, taken, protected.get(place.id, _NEW_KEY)):
+        if is_duplicate(place.point, names, phones, taken, protected.get(place.id, _NEW_KEY)):
             selection.left_out["duplicate"] += 1
             continue
         # Known places count too: a duplicate of a place that OSM has is not new either.
