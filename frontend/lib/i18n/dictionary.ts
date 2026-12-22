@@ -41,7 +41,6 @@ export interface Dictionary {
     first: (count: number) => string;
     why: string;
     also: string;
-    theName: string;
     directions: string;
     call: string;
     source: string;
@@ -63,6 +62,7 @@ export interface Dictionary {
     statedForNameHint: string;
   };
   unsupported: Message;
+  notUnderstood: Message;
   blank: string;
   errors: Record<SearchErrorCode, Message>;
   map: { label: string; loading: string; failed: string; zoomIn: string; zoomOut: string };

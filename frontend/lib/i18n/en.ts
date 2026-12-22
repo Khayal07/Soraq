@@ -40,7 +40,6 @@ export const en: Dictionary = {
     first: (count) => `Best ${places(count)}`,
     why: "Fits:",
     also: "Also:",
-    theName: "the name",
     directions: "Directions",
     call: "Call",
     source: "source",
@@ -70,6 +69,10 @@ export const en: Dictionary = {
   unsupported: {
     title: "We can't look for that",
     hint: "We find places to eat, drink and smoke hookah. You could try:",
+  },
+  notUnderstood: {
+    title: "We didn't understand what you're looking for",
+    hint: "Say what kind of place you want, for example:",
   },
   blank: "Say what you're looking for first",
   errors: {

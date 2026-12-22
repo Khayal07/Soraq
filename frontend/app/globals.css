@@ -71,7 +71,7 @@
 
 /* The map stays in view while the list scrolls under it (phone) or beside it (desktop). */
 @utility layout {
-  --map-height: 38dvh;
+  --map-height: 28dvh;
   display: grid;
   grid-template: "head" auto "map" var(--map-height) "list" 1fr / minmax(0, 1fr);
   min-height: 100dvh;
@@ -97,7 +97,7 @@
 }
 
 @utility scroll-below-map {
-  scroll-margin-top: calc(38dvh + 0.75rem);
+  scroll-margin-top: calc(var(--map-height) + 0.75rem);
 
   @media (width >= 56rem) {
     scroll-margin-block: 1rem;

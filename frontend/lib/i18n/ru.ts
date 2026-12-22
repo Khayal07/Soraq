@@ -45,7 +45,6 @@ export const ru: Dictionary = {
     first: (count) => `Лучшие ${places(count)}`,
     why: "Подходит:",
     also: "Ещё:",
-    theName: "название",
     directions: "Маршрут",
     call: "Позвонить",
     source: "источник",
@@ -75,6 +74,10 @@ export const ru: Dictionary = {
   unsupported: {
     title: "Такое мы не ищем",
     hint: "Мы находим места, где поесть, выпить и покурить кальян. Можно написать так:",
+  },
+  notUnderstood: {
+    title: "Не поняли, что ты ищешь",
+    hint: "Напиши, какое место нужно, например так:",
   },
   blank: "Сначала напиши, что ищешь",
   errors: {

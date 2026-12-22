@@ -39,7 +39,7 @@ test("nobody has to answer the browser's question", async ({ page, app, api }) =
   await page.addInitScript(fakeLocation, "ignored" as const);
   await page.goto("/");
   await app.search("bar");
-  await expect(page.getByText("Brauzer yerini soruşur…")).toBeVisible();
+  await expect(page.getByText("Brauzer yerin üçün icazə istəyir…")).toBeVisible();
   expect(api.requests).toHaveLength(0);
   await page.getByRole("button", { name: "Fəvvarələr meydanından axtar" }).click();
   await expect(app.rows).toHaveCount(3);

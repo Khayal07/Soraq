@@ -33,7 +33,7 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
     <li
       ref={row}
       data-selected={isSelected}
-      className="scroll-below-map relative flex gap-3 border-b border-rule px-4 py-4 data-[selected=true]:bg-surface data-[selected=true]:shadow-[inset_4px_0_0_var(--tea)]"
+      className="scroll-below-map relative flex gap-3 border-b border-rule px-4 pt-3 pb-1 data-[selected=true]:bg-surface data-[selected=true]:shadow-[inset_4px_0_0_var(--tea)]"
     >
       <Glass status={place.open_status} className="h-11 shrink-0" />
       <div className="min-w-0 flex-1">
@@ -86,7 +86,7 @@ export function ResultRow({ place, response, isSelected, onSelect }: Props) {
           );
         })}
 
-        <div className="mt-1 flex flex-wrap gap-x-5">
+        <div className="flex flex-wrap gap-x-5">
           <OutsideLink href={directionsLink(place)} context={title} isMain>
             {t.results.directions}
           </OutsideLink>

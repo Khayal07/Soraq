@@ -68,6 +68,14 @@ test("everything to tap is at least 44 px, and nothing is wider than the screen"
   expect(await page.evaluate(overflow)).toBe(0);
 });
 
+test("there is no empty gap above the map on a phone", async ({ page, app }) => {
+  test.skip(page.viewportSize()!.width > 600, "the map is beside the list");
+  await page.goto("/?q=x");
+  const text = (await page.getByText("Haradan: Fəvvarələr meydanı").boundingBox())!;
+  const map = (await app.map.boundingBox())!;
+  expect(map.y - text.y - text.height).toBeLessThanOrEqual(12);
+});
+
 test("the list works without the map, and the credits stay", async ({ page, app }) => {
   await page.route("https://tiles.openfreemap.org/**", (route) => route.abort());
   await page.goto("/?q=x");

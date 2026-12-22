@@ -79,7 +79,7 @@ function Search({ initialQuery }: { initialQuery: string }) {
       >
         {t.skipToResults}
       </a>
-      <header className="space-y-2 px-4 pt-2 pb-3 [grid-area:head]">
+      <header className="space-y-1 px-4 pt-1 [grid-area:head]">
         <div className="flex items-center justify-between">
           <h1 className="font-sign text-[2.25rem] leading-none font-extrabold">Soraq</h1>
           <LanguageSwitch />

@@ -69,7 +69,10 @@ export function emptyText(
   };
 }
 
-/** Why a place is in the list. An attribute that nobody knows about is not mentioned. */
+/**
+ * What is known about the requested attributes. The category, the status and the name are on the
+ * card anyway, and an attribute that nobody knows about is not mentioned.
+ */
 export function matches(
   place: SearchResult,
   { applied }: SearchResponse,
@@ -79,8 +82,6 @@ export function matches(
   const yes: string[] = [];
   const no: string[] = [];
   if (!applied) return { yes, no };
-  if (applied.name_query) yes.push(t.results.theName);
-  if (applied.categories.includes(place.category)) yes.push(t.categories[place.category]);
   for (const attribute of applied.attributes) {
     const known = place.attributes[attribute];
     if (known === undefined) continue;
@@ -88,7 +89,6 @@ export function matches(
     if (known) yes.push(t.attributes[attribute].yes);
     else no.push(t.attributes[attribute].no);
   }
-  if (applied.open_now && place.open_status === "open") yes.push(t.chips.openNow);
   return { yes, no };
 }
 

@@ -257,6 +257,8 @@ export interface components {
              * @enum {string}
              */
             parser: "llm" | "fallback" | "cache";
+            /** Not Searched */
+            not_searched: ("unsupported" | "not_understood") | null;
             applied: components["schemas"]["AppliedFilters"] | null;
             /** Not Applied */
             not_applied: components["schemas"]["NotApplied"][];

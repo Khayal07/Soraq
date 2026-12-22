@@ -115,7 +115,7 @@ describe("matches", () => {
       open_status: "open",
     });
     expect(matches(result, answer, "en")).toEqual({
-      yes: ["restaurant", "desserts", "open now"],
+      yes: ["desserts"],
       no: ["no Wi-Fi"],
     });
     expect(otherAttributes(result, answer, "en")).toEqual(["open after midnight"]);
@@ -123,7 +123,7 @@ describe("matches", () => {
 
   it("doesn't claim what is unknown", () => {
     const result = place({ category: "restaurant", attributes: {}, open_status: "unknown" });
-    expect(matches(result, answer, "en")).toEqual({ yes: ["restaurant"], no: [] });
+    expect(matches(result, answer, "en")).toEqual({ yes: [], no: [] });
   });
 
   it("doesn't list a known false that nobody asked for", () => {
@@ -140,9 +140,11 @@ describe("matches", () => {
     expect(matches(result, hookah, "az").yes).toEqual(["qəlyan"]);
   });
 
-  it("says that the name fits", () => {
-    const named = response({ applied: { name_query: "Kendci" } });
-    expect(matches(place(), named, "en").yes).toEqual(["the name"]);
+  it("doesn't repeat the category, the status or the name, which the card already shows", () => {
+    const plain = response({
+      applied: { categories: ["chayxana"], open_now: true, name_query: "Çay Evi" },
+    });
+    expect(matches(place({ open_status: "open" }), plain, "en")).toEqual({ yes: [], no: [] });
   });
 
   it("ignores attributes this version doesn't know", () => {

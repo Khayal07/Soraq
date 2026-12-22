@@ -44,6 +44,7 @@ export function response({ filters, applied, not_applied = [], results = [place(
       ...filters,
     },
     parser: "llm",
+    not_searched: null,
     applied: {
       categories: [],
       radius_m: 1000,
@@ -63,9 +64,17 @@ export function response({ filters, applied, not_applied = [], results = [place(
 export const unsupported: SearchResponse = {
   ...response(),
   filters: { ...response().filters, intent: "unsupported" },
+  not_searched: "unsupported",
   applied: null,
   message: "never shown",
   results: [],
+};
+
+export const notUnderstood: SearchResponse = {
+  ...unsupported,
+  filters: response().filters,
+  parser: "fallback",
+  not_searched: "not_understood",
 };
 
 /** Distances have a non-breaking space before the unit. Compare them as plain text. */

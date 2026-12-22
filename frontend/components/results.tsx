@@ -47,8 +47,9 @@ export function Results({ state, onSelect, onSearch }: Props) {
     return <Loading isSlow={slow} />;
   }
   if (!response.applied) {
+    const reason = response.not_searched === "not_understood" ? t.notUnderstood : t.unsupported;
     return (
-      <Message title={t.unsupported.title} hint={t.unsupported.hint}>
+      <Message {...reason}>
         <Examples onSearch={onSearch} />
       </Message>
     );
@@ -59,11 +60,11 @@ export function Results({ state, onSelect, onSearch }: Props) {
   const count = results.length < RESULT_LIMIT ? t.results.count : t.results.first;
   return (
     <div aria-busy={phase === "loading"} className="aria-busy:opacity-60">
-      <div className="space-y-2 px-4 pt-4 pb-3">
+      <div className="space-y-1.5 px-4 pt-3 pb-2">
         <h3 className="sr-only">{t.chips.title}</h3>
         <ul className="flex flex-wrap gap-2">
           {chips(response, language).map(({ key, label }) => (
-            <li key={key} className="rounded-md border border-control px-2.5 py-1 font-medium">
+            <li key={key} className="rounded-md border border-control px-2.5 py-0.5 font-medium">
               {label}
             </li>
           ))}

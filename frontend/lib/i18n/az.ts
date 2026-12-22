@@ -23,7 +23,7 @@ export const az: Dictionary = {
     hint: "Nöqtəni dəyişmək üçün xəritəyə toxun",
   },
   location: {
-    waiting: "Brauzer yerini soruşur…",
+    waiting: "Brauzer yerin üçün icazə istəyir…",
     skip: "Fəvvarələr meydanından axtar",
     denied: "Yerini bilmirik, Fəvvarələr meydanından axtarırıq",
     unavailable: "Yerini təyin edə bilmədik, Fəvvarələr meydanından axtarırıq",
@@ -43,7 +43,6 @@ export const az: Dictionary = {
     first: (count) => `Ən uyğun ${count} yer`,
     why: "Uyğundur:",
     also: "Həm də:",
-    theName: "adı",
     directions: "Yol göstər",
     call: "Zəng et",
     source: "mənbə",
@@ -74,6 +73,10 @@ export const az: Dictionary = {
     title: "Bunu tapa bilmirik",
     hint: "Biz yemək, içmək və qəlyan üçün yer tapırıq. Belə yaza bilərsən:",
   },
+  notUnderstood: {
+    title: "Nə axtardığını başa düşmədik",
+    hint: "Hansı yerin lazım olduğunu yaz, məsələn, belə:",
+  },
   blank: "Əvvəlcə nə axtardığını yaz",
   errors: {
     invalid: {
@@ -99,7 +102,7 @@ export const az: Dictionary = {
   categories: {
     chayxana: "çayxana",
     hookah_lounge: "qəlyanxana",
-    coffee_shop: "qəhvəxana",
+    coffee_shop: "kofe şop",
     cafe: "kafe",
     restaurant: "restoran",
     fast_food: "fast fud",
@@ -113,10 +116,10 @@ export const az: Dictionary = {
     shows_football: { yes: "futbol yayımı", no: "futbol yayımı yoxdur" },
     late_night: { yes: "gecə yarısından sonra açıq", no: "gecə yarısından sonra bağlı" },
     cheap: { yes: "ucuz", no: "ucuz deyil" },
-    family_friendly: { yes: "ailə üçün", no: "ailə üçün deyil" },
+    family_friendly: { yes: "ailəvi", no: "ailəvi deyil" },
     hookah: { yes: "qəlyan", no: "qəlyan yoxdur" },
     study_friendly: { yes: "oxumaq və işləmək üçün", no: "oxumaq və işləmək üçün deyil" },
-    group_friendly: { yes: "böyük şirkət üçün", no: "böyük şirkət üçün deyil" },
+    group_friendly: { yes: "böyük qrup üçün", no: "böyük qrup üçün deyil" },
     board_games: { yes: "stolüstü oyunlar", no: "stolüstü oyunlar yoxdur" },
     desserts: { yes: "desertlər", no: "desert yoxdur" },
   },
