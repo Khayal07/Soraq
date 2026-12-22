@@ -69,8 +69,9 @@ class SearchResult(NearbyPlace):
 
 class AppliedFilters(BaseModel):
     categories: tuple[Category, ...]
-    radius_m: int  # the radius actually used
+    radius_m: int | None  # the radius actually used, null if all of Baku was searched
     radius_expanded: bool
+    whole_city: bool  # all of Baku was searched, at any distance
     name_query: str | None
     open_now: bool
     attributes: tuple[Attribute, ...]

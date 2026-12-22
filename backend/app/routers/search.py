@@ -55,6 +55,7 @@ async def search(
         categories=outcome.categories,
         radius_m=outcome.radius_m,
         radius_expanded=outcome.radius_expanded,
+        whole_city=outcome.radius_m is None,
         name_query=filters.name_query,
         open_now=filters.open_now,
         attributes=outcome.applied_attributes,

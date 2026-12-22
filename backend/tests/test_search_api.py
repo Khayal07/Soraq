@@ -84,6 +84,7 @@ def test_response() -> None:
             "categories": ["chayxana"],
             "radius_m": 10_000,
             "radius_expanded": True,
+            "whole_city": False,
             "name_query": None,
             "open_now": False,
             "attributes": [],

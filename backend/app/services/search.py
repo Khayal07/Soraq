@@ -9,14 +9,15 @@ from sqlalchemy import Row
 from sqlalchemy.orm import Session
 
 from app.services.categories import Category
-from app.services.filters import Attribute, SearchFilters
+from app.services.filters import MAX_RADIUS_M, Attribute, SearchFilters
 from app.services.opening_hours import open_status
 from app.services.place_attributes import ATTRIBUTES_WITH_DATA
 from app.services.places import find_nearby
 from app.services.ranking import ranking_key, score_place
 
 DEFAULT_RADIUS_M = 1000
-WIDER_RADII_M = (3000, 10_000)
+WIDER_RADII_M = (3000, MAX_RADIUS_M)
+WHOLE_CITY = None  # instead of a radius: every place in the database
 ENOUGH_RESULTS = 3  # for a name search, one is enough
 
 
@@ -24,7 +25,7 @@ ENOUGH_RESULTS = 3  # for a name search, one is enough
 class SearchOutcome:
     results: list[dict[str, Any]]
     categories: tuple[Category, ...]
-    radius_m: int
+    radius_m: int | None  # None: all of Baku was searched
     radius_expanded: bool
     applied_attributes: tuple[Attribute, ...]
     attributes_without_data: tuple[Attribute, ...]
@@ -38,14 +39,18 @@ def run_search(
     categories = () if filters.name_query else filters.categories
     applied = tuple(item for item in filters.attributes if item in ATTRIBUTES_WITH_DATA)
     without_data = tuple(item for item in filters.attributes if item not in ATTRIBUTES_WITH_DATA)
-    # A radius the person gave is never exceeded.
-    first, *wider = (filters.radius_m,) if filters.radius_m else (DEFAULT_RADIUS_M, *WIDER_RADII_M)
+    # A radius the person gave is never exceeded. Whoever asks for a place by its name wants to
+    # know where it is, however far. Any other request is about places nearby.
+    wider: tuple[int | None, ...] = ()
+    if not filters.radius_m:
+        wider = (*WIDER_RADII_M, WHOLE_CITY) if filters.name_query else WIDER_RADII_M
+    first = filters.radius_m or DEFAULT_RADIUS_M
     enough = 1 if filters.name_query else ENOUGH_RESULTS
 
-    def ranked(radius_m: int) -> list[dict[str, Any]]:
+    def ranked(radius_m: int | None) -> list[dict[str, Any]]:
         return _ranked(session, filters, categories, lat, lng, radius_m, applied, at)
 
-    radius = first
+    radius: int | None = first
     results = ranked(radius)
     for radius_m in wider:
         if len(results) >= enough:
@@ -63,7 +68,7 @@ def _ranked(
     categories: Sequence[Category],
     lat: float,
     lng: float,
-    radius_m: int,
+    radius_m: int | None,
     applied: Sequence[Attribute],
     at: datetime,
 ) -> list[dict[str, Any]]:
@@ -78,7 +83,9 @@ def _ranked(
         attributes, sources = _known_attributes(row)
         score = score_place(
             distance_m=row.distance_m,
-            radius_m=radius_m,
+            # Nothing was found up to the largest radius, so in all of Baku distance gives no points
+            # and only orders the places that match equally.
+            radius_m=radius_m or MAX_RADIUS_M,
             attributes=attributes,
             requested=applied,
             open_now=filters.open_now,

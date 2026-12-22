@@ -59,7 +59,7 @@ def find_nearby(
     session: Session,
     lat: float,
     lng: float,
-    radius_m: int,
+    radius_m: int | None,
     limit: int | None,
     categories: Collection[Category] = (),
     name_query: str | None = None,
@@ -67,18 +67,19 @@ def find_nearby(
 ) -> Sequence[Row[Any]]:
     """Places within the radius, closest first, each with `distance_m`, `attributes` and `facts`.
 
-    No limit means all of them. No categories means any category. `or_known_for` adds places of
-    other categories that have this attribute according to a stored fact. `name_query` matches any
-    part of any name field.
+    No radius means all of Baku. No limit means all of them. No categories means any category.
+    `or_known_for` adds places of other categories that have this attribute according to a stored
+    fact. `name_query` matches any part of any name field.
     """
     origin = cast(func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326), Geography)
     distance = func.ST_Distance(Place.geom, origin).label("distance_m")
     query = (
         select(*_SUMMARY_COLUMNS, Place.attributes, _FACTS, distance)
-        .where(func.ST_DWithin(Place.geom, origin, radius_m))
         .order_by(distance, Place.id)
         .limit(limit)
     )
+    if radius_m is not None:
+        query = query.where(func.ST_DWithin(Place.geom, origin, radius_m))
     if categories:
         fits = Place.category.in_([category.value for category in categories])
         if or_known_for:

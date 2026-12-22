@@ -139,7 +139,7 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 |---|---|
 | `filters` | What the parser understood. If it finds "where is X" unsupported but X is the whole name of a place in the database (words such as "kafe" don't count), this is a search for that name instead |
 | `parser` | Who understood it: `llm`, `fallback` (the rules) or `cache` |
-| `applied` | The filters used: `categories`, `radius_m` (the radius actually used), `radius_expanded`, `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
+| `applied` | The filters used: `categories`, `radius_m` (the radius actually used, `null` if all of Baku was searched), `radius_expanded`, `whole_city` (`true` if all of Baku was searched), `name_query`, `open_now`, and the `attributes` used for ranking. A search for a name uses no category, so a wrong category can never hide the place that was named |
 | `not_applied` | Attributes that were asked for but have no data yet, each with the reason `"no data yet"`. They never remove a place |
 | `results` | Places, best match first, with the fields of `/api/places/nearby` plus `open_status`, `attributes` (known values only), `score`, `match_reasons` and `sources` (for facts from outside OpenStreetMap: `attribute`, `source_url`, `confidence`) |
 | `message` | Set when the request is not a search for a place. `results` is empty then |
@@ -149,6 +149,7 @@ line. In PowerShell, use the form at http://localhost:8000/docs instead.
 Every place within the radius gets a score, the sum of these points:
 
 - **Distance:** up to 1 point. A place at the search point gets 1, a place at the edge of the radius gets 0.
+  When all of Baku was searched, distance gives no points.
 - **Attributes that were asked for:** Wi-Fi, outdoor seating, desserts and late night (open after midnight) come
   from OpenStreetMap tags, hookah from [Enrichment](#enrichment). A place known to have the attribute gets 2
   points, a place known not to have it loses 2, and a place nobody knows about gets nothing. Other attributes,
@@ -170,9 +171,17 @@ its category. A hookah lounge counts as having hookah unless a stored fact says 
 tag in Baku time. Only 16% of places have that tag. A missing or unreadable one gives `unknown`, never `closed`.
 
 **A wider radius.** If the request names no distance and fewer than 3 places are found within 1 km, the search
-tries 3 km, then 10 km. A search for a name, such as "KFC", widens only when nothing is found. A distance given
-in the request is never exceeded. `applied.radius_expanded` says whether the radius grew, and
-`applied.radius_m` gives the radius used.
+tries 3 km, then 10 km. A search for a name, such as "KFC", widens only when nothing is found, and after 10 km it
+looks in all of Baku. A distance given in the request is never exceeded. `applied` says what was searched:
+
+| What was searched | `radius_m` | `radius_expanded` | `whole_city` |
+|---|---|---|---|
+| The first radius: 1 km, or the distance in the request | that radius | `false` | `false` |
+| A wider radius | `3000` or `10000` | `true` | `false` |
+| All of Baku, only for a name without a distance | `null` | `true` | `true` |
+
+`whole_city` is also `true` when nothing was found. Then no place in the data has that name, or, if the request
+says "open now", all of them are closed.
 
 ### Places near a point
 

@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.main import app
+from app.models import Place
 from app.routers.search import get_now
 from app.services.opening_hours import BAKU
 from tests.test_places_api import place
@@ -60,7 +61,13 @@ def statuses(body: dict[str, Any]) -> list[str]:
     return [item["open_status"] for item in body["results"]]
 
 
-def applied_radius(body: dict[str, Any]) -> tuple[int, bool]:
+def far_place(osm_id: int, name: str, category: str, lat: float, lng: float) -> Place:
+    result = place(osm_id, name, category, 0)
+    result.geom = f"SRID=4326;POINT({lng} {lat})"
+    return result
+
+
+def applied_radius(body: dict[str, Any]) -> tuple[int | None, bool]:
     return body["applied"]["radius_m"], body["applied"]["radius_expanded"]
 
 
@@ -196,14 +203,100 @@ def test_a_category_never_hides_a_named_place(
         ("Lavazza", None, ["Lavazza Port Baku"], (3000, True)),  # nothing within 1 km
         ("Çay Bir", None, ["Çay Bir"], (1000, False)),  # one is enough for a name
         ("Lavazza", 1500, [], (1500, False)),  # a stated radius stays
-        ("Nowhere", None, [], (10_000, True)),
+        ("Nowhere", None, [], (None, True)),  # not even in all of Baku
     ],
 )
 def test_name_search_widens_only_when_nothing_is_found(
-    name_query: str, radius_m: int | None, expected: list[str], radius: tuple[int, bool]
+    name_query: str, radius_m: int | None, expected: list[str], radius: tuple[int | None, bool]
 ) -> None:
     use_llm(name_query=name_query, radius_m=radius_m)
     body = search(name_query)
 
     assert names(body) == expected
     assert applied_radius(body) == radius
+
+
+# --- all of Baku ---
+
+
+@pytest.fixture
+def far_places(session: Session) -> None:
+    """More than 10 km from Fountain Square. The first two are at their real coordinates."""
+    session.add_all(
+        [
+            far_place(20, "Nataxtari Pub", "bar", 40.4309949, 49.9559418),
+            far_place(21, "Kendci", "restaurant", 40.4138305, 49.9514202),
+            place(22, "Uzaq Kafe", "cafe", 30_000),
+            place(23, "Uzaq Kafe", "cafe", 15_000, opening_hours="Mo-Su 09:00-18:00"),
+            place(24, "Uzaq Kafe", "cafe", 20_000, attributes={"wifi": True}),
+        ]
+    )
+    session.commit()
+
+
+@pytest.mark.parametrize(
+    ("name_query", "expected", "distance_m"),
+    [("Nataxtari", "Nataxtari Pub", 12_100), ("Kendci", "Kendci", 10_800)],
+)
+@pytest.mark.usefixtures("far_places")
+def test_a_named_place_is_found_anywhere_in_baku(
+    name_query: str, expected: str, distance_m: int
+) -> None:
+    use_llm(name_query=name_query)
+    body = search(f"{name_query} hardadır")
+
+    assert names(body) == [expected]
+    assert body["results"][0]["distance_m"] == pytest.approx(distance_m, abs=100)
+    assert body["applied"]["whole_city"] is True
+    assert applied_radius(body) == (None, True)
+
+
+@pytest.mark.usefixtures("far_places")
+def test_a_name_from_the_database_lookup_is_found_anywhere_in_baku() -> None:
+    use_llm(intent="unsupported")
+    body = search("Kendci hardadi")
+
+    assert (names(body), body["applied"]["whole_city"]) == (["Kendci"], True)
+
+
+@pytest.mark.usefixtures("far_places")
+def test_far_places_are_ordered_like_near_ones() -> None:
+    use_llm(name_query="Uzaq")
+    body = search("Uzaq hardadır")
+    assert [round(item["distance_m"], -3) for item in body["results"]] == [15_000, 20_000, 30_000]
+    assert [item["score"] for item in body["results"]] == [0, 0, 0]
+
+    use_llm(name_query="Uzaq", attributes=["wifi"], open_now=True)
+    body = search("indi açıq, wifi olan Uzaq")
+    assert [round(item["distance_m"], -3) for item in body["results"]] == [20_000, 30_000]
+
+
+@pytest.mark.parametrize("radius_m", [1000, 10_000])
+@pytest.mark.usefixtures("far_places")
+def test_a_stated_radius_is_not_exceeded_for_a_name(radius_m: int) -> None:
+    use_llm(name_query="Kendci", radius_m=radius_m)
+    body = search("Kendci hardadır, yaxında")
+
+    assert names(body) == []
+    assert body["applied"]["whole_city"] is False
+    assert applied_radius(body) == (radius_m, False)
+
+
+@pytest.mark.usefixtures("far_places")
+def test_without_a_name_the_search_stops_at_10_km() -> None:
+    use_llm(categories=["tobacco_shop"])
+    body = search("siqaret")
+    assert (names(body), body["applied"]["whole_city"]) == ([], False)
+    assert applied_radius(body) == (10_000, True)
+
+    use_llm(categories=["cafe"])
+    body = search("kafe")
+    assert names(body) == ["Lavazza Port Baku"]  # none of the far ones
+    assert applied_radius(body) == (10_000, True)
+
+
+@pytest.mark.usefixtures("far_places")
+def test_a_place_within_10_km_does_not_need_all_of_baku() -> None:
+    use_llm(name_query="Lavazza")
+
+    assert search("Lavazza hardadır")["applied"]["whole_city"] is False
